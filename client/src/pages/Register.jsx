@@ -34,8 +34,7 @@ export default function Register() {
     <div className="auth-page">
       <div className="auth-card card">
         <div className="brand">
-          <img src="/twintrace-mark.png" alt="TwinTrace logo" />
-          TwinTrace
+          <img src="/twintrace-logo.png" alt="TwinTrace" style={{ width: "auto", height: 34, borderRadius: 0 }} />
         </div>
         <h1>Create your account</h1>
         <p className="muted small">Free, local, and built for controlled privacy experiments.</p>

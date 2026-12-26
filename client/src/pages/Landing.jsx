@@ -6,8 +6,7 @@ export default function Landing() {
       <div className="landing-nav-wrap">
         <nav className="landing-nav">
           <Link to="/" className="brand">
-            <img src="/twintrace-mark.png" alt="TwinTrace logo" />
-            TwinTrace
+            <img src="/twintrace-logo.png" alt="TwinTrace" style={{ width: "auto", height: 28, borderRadius: 0 }} />
           </Link>
           <div className="links">
             <Link to="/login" className="btn btn-soft btn-sm">Sign in</Link>

@@ -30,8 +30,7 @@ export default function Login() {
     <div className="auth-page">
       <div className="auth-card card">
         <div className="brand">
-          <img src="/twintrace-mark.png" alt="TwinTrace logo" />
-          TwinTrace
+          <img src="/twintrace-logo.png" alt="TwinTrace" style={{ width: "auto", height: 34, borderRadius: 0 }} />
         </div>
         <h1>Sign in</h1>
         <p className="muted small">Access your privacy-flow experiments.</p>
