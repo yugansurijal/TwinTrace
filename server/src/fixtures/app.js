@@ -1,4 +1,5 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import express from "express";
 import { signValue, verifySignedValue, base64Url, hmacSign, now } from "../lib/util.js";
@@ -18,8 +19,9 @@ import { signValue, verifySignedValue, base64Url, hmacSign, now } from "../lib/u
  * No request from these pages is ever meant to leave the machine.
  */
 
-const PAGES_DIR = path.join(path.dirname(new URL(import.meta.url).pathname), "pages");
-const ASSETS_DIR = path.join(path.dirname(new URL(import.meta.url).pathname), "assets");
+const FIXTURES_DIR = path.dirname(fileURLToPath(import.meta.url));
+const PAGES_DIR = path.join(FIXTURES_DIR, "pages");
+const ASSETS_DIR = path.join(FIXTURES_DIR, "assets");
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 
@@ -33,8 +35,7 @@ export function createFixtureRouter({ config }) {
     otpCodes: new Map(), // key -> { code, expiresAt, attempts }
     inbox: new Map(), // mailbox -> [messages]
     passkeyChallenges: new Map(), // key -> challenge b64url
-    passkeyCredentials: new Map(), // username -> [{ id, type }]
-    fixtures: new Map() // fixture session id -> { email }
+    passkeyCredentials: new Map() // username -> [{ id, type }]
   };
 
   const page = (name) => path.join(PAGES_DIR, name);
@@ -64,9 +65,9 @@ export function createFixtureRouter({ config }) {
       res.status(400).json({ ok: false, error: "Invalid synthetic credentials." });
       return;
     }
-    const fixtureId = base64Url(JSON.stringify({ email, n: now() }));
-    state.fixtures.set(fixtureId, { email });
-    res.json({ ok: true, fixtureId, email, welcomeEmailQueued: true });
+    // Answer with a fake success and store no account so reusing the same email
+    // across A1/A2/C never collides or persists state.
+    res.json({ ok: true, stateless: true, email, welcomeEmailQueued: true });
   });
 
   // ---- magic link ----------------------------------------------------------

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import { loadConfig, shouldLog } from "./config.js";
 import { openDatabase, migrate } from "./db/index.js";
@@ -141,7 +142,7 @@ export async function startServer(overrides = {}) {
   if (overrides.env) config.production = overrides.env === "production";
 
   const database = openDatabase(config.dbPath);
-  const applied = migrate(database, path.join(path.dirname(new URL(import.meta.url).pathname), "db/migrations"));
+  const applied = migrate(database, path.join(path.dirname(fileURLToPath(import.meta.url)), "db/migrations"));
 
   const repos = {
     users: createUsersRepo(database),
