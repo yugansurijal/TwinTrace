@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTrace controlled fixture — SSO callback</title>
+  <link rel="stylesheet" href="/fixture/assets/fixture.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <p class="eyebrow" data-variant-chip>CONTROLLED APP — SSO CALLBACK</p>
+      <h1>Completing SSO sign-in</h1>
+      <p class="status" role="status" id="status">Validating the authorization response…</p>
+      <div class="identity-result" id="result" hidden></div>
+      <p class="note">All corporate identity endpoints are local simulations.</p>
+    </section>
+  </main>
+  <script src="/fixture/assets/twintrace-fixture.js"></script>
+  <script>
+    (function () {
+      const status = document.getElementById("status");
+      const result = document.getElementById("result");
+
+      function fail(message) {
+        TTFixture.setStatus(status, message, "error");
+      }
+
+      async function run() {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        const state = params.get("state");
+        const expectedState = sessionStorage.getItem("tt-sso-state");
+        if (!code) return fail("No authorization code present.");
+        if (!state || state !== expectedState) {
+          return fail("State validation failed: the returned state does not match the request. Sign-in aborted.");
+        }
+
+        TTFixture.setStatus(status, "Exchanging the authorization code…");
+        const tokenResponse = await fetch("https://sso.corpsim.test/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: `${window.location.origin}/fixture/sso/callback`,
+            client_id: "twintrace-fixture-app"
+          })
+        });
+        const token = await tokenResponse.json();
+        if (!tokenResponse.ok || !token.access_token) {
+          return fail(`Token exchange failed: ${token.error || tokenResponse.status}`);
+        }
+
+        TTFixture.setStatus(status, "Reading attribute claims…");
+        const claimsResponse = await fetch("https://sso.corpsim.test/userinfo", {
+          headers: { Authorization: `Bearer ${token.access_token}` }
+        });
+        const claims = await claimsResponse.json();
+
+        sessionStorage.removeItem("tt-sso-state");
+        await TTFixture.maybeBeacon(claims.email);
+
+        result.hidden = false;
+        result.textContent = `Signed in via company SSO as ${claims.employee_id} (${claims.name})${
+          claims.department ? ` — department released: ${claims.department}` : " — department NOT released"
+        }.`;
+        TTFixture.setStatus(status, `Signed in via company SSO as ${claims.employee_id}.`, "ok");
+      }
+
+      run().catch((error) => fail(`SSO sign-in failed: ${error.message}`));
+    })();
+  </script>
+</body>
+</html>

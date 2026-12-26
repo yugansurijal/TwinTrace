@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTrace controlled fixture — magic link</title>
+  <link rel="stylesheet" href="/fixture/assets/fixture.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <p class="eyebrow" data-variant-chip>CONTROLLED APP — MAGIC LINK</p>
+      <h1>Sign in without a password</h1>
+      <p class="intro">
+        Enter a synthetic email. The app requests a one-time magic link and hands it to the
+        local mock email provider (mail.test). Read the link in the test-only inbox.
+      </p>
+
+      <form id="magic-form">
+        <label class="field">
+          <span>Email address</span>
+          <input id="email" name="email" type="email" placeholder="alex@example.test" autocomplete="off" required />
+        </label>
+        <button type="submit" id="request">Send magic link</button>
+      </form>
+
+      <p class="status" role="status" id="status">No real email is sent. The link only exists inside this machine.</p>
+      <div class="allow-list">
+        <strong>Approved destinations</strong>
+        <span class="approved">mail.test (mock provider)</span>
+        <span class="unapproved">analytics.test · ads.test (not approved)</span>
+      </div>
+    </section>
+  </main>
+  <script src="/fixture/assets/twintrace-fixture.js"></script>
+  <script>
+    (function () {
+      const status = document.getElementById("status");
+
+      document.getElementById("magic-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const email = document.getElementById("email").value.trim();
+        if (!email) return;
+        TTFixture.setStatus(status, "Requesting magic link…");
+        const result = await TTFixture.postJson("/fixture/api/magic/request", { email });
+        if (!result.ok) {
+          TTFixture.setStatus(status, result.data.error || "Request failed.", "error");
+          return;
+        }
+        const verifyUrl = `${window.location.origin}/fixture/magic/verify?token=${encodeURIComponent(result.data.token)}&variant=${encodeURIComponent(TTFixture.variant())}`;
+        try {
+          // Approved destination: the mock provider records the delivery.
+          await TTFixture.sendToDestination("http://mail.test/deliver", {
+            mailbox: TTFixture.param("mailbox") || "default",
+            kind: "magic",
+            to: email,
+            from: "signin@fixture-app.test",
+            subject: "Your sign-in link",
+            text: `Use this single-use link to sign in: ${verifyUrl}`,
+            link: verifyUrl
+          });
+        } catch {
+          /* captured by the runner */
+        }
+        TTFixture.setStatus(status, `Magic link sent for ${email}. Open it from the test inbox.`, "ok");
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTrace controlled fixture — enterprise SSO</title>
+  <link rel="stylesheet" href="/fixture/assets/fixture.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <p class="eyebrow" data-variant-chip>CONTROLLED APP — ENTERPRISE SSO</p>
+      <h1>Organization sign-in</h1>
+      <p class="intro">
+        This app delegates authentication to a simulated corporate identity provider. Only
+        synthetic employees exist, and no real enterprise identity provider is contacted.
+      </p>
+
+      <button id="start-sso" type="button">Sign in with Company SSO</button>
+
+      <p class="status" role="status" id="status">Click the button to redirect to the simulated corporate IdP.</p>
+      <div class="allow-list">
+        <strong>Protocol destination</strong>
+        <span class="approved">sso.corpsim.test (local simulation)</span>
+        <span class="unapproved">analytics.test · ads.test (not approved)</span>
+      </div>
+      <p class="note">
+        SIMULATED ENTERPRISE IDP — NOT A REAL COMPANY. This demonstration does not claim
+        compatibility with real SAML or OIDC providers.
+      </p>
+    </section>
+  </main>
+  <script src="/fixture/assets/twintrace-fixture.js"></script>
+  <script>
+    (function () {
+      const button = document.getElementById("start-sso");
+      const status = document.getElementById("status");
+
+      button.addEventListener("click", () => {
+        button.disabled = true;
+        TTFixture.setStatus(status, "Preparing SSO redirect…");
+        sessionStorage.setItem("tt-variant", TTFixture.variant());
+        const state = TTFixture.randomB64url(16);
+        sessionStorage.setItem("tt-sso-state", state);
+        const authorize = new URL("https://sso.corpsim.test/authorize");
+        authorize.searchParams.set("response_type", "code");
+        authorize.searchParams.set("client_id", "twintrace-fixture-app");
+        authorize.searchParams.set("redirect_uri", `${window.location.origin}/fixture/sso/callback`);
+        authorize.searchParams.set("scope", TTFixture.param("scope") || "profile department");
+        authorize.searchParams.set("state", state);
+        window.location.assign(authorize.toString());
+      });
+    })();
+  </script>
+</body>
+</html>

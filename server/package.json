@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "node --watch index.js",
     "start": "node index.js",
-    "test": "node --test"
+    "test": "node --test test/unit/ test/integration/",
+    "test:e2e": "node --test test/e2e/",
+    "test:all": "node --test test/"
   },
   "dependencies": {
     "express": "^4.21.2"

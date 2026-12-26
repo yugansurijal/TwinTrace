@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTrace controlled fixture directory</title>
+  <link rel="stylesheet" href="/fixture/assets/fixture.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <p class="eyebrow">TWINTRACE CONTROLLED FIXTURES</p>
+      <h1>Built-in applications under test</h1>
+      <p class="intro">
+        These pages exist so TwinTrace can run controlled privacy experiments. They are served
+        from the TwinTrace server on loopback only, use synthetic values exclusively, and every
+        destination hostname resolves to a locally simulated endpoint.
+      </p>
+      <div class="allow-list">
+        <strong>Applications</strong>
+        <a href="/fixture/signup">Signup demo (leaky / fixed / noisy)</a>
+        <a href="/fixture/password">Email + password registration</a>
+        <a href="/fixture/oauth">OAuth sign-in (SIMULATED OAUTH PROVIDER — NOT GOOGLE)</a>
+        <a href="/fixture/magic">Magic link sign-in</a>
+        <a href="/fixture/otp-email">Email OTP</a>
+        <a href="/fixture/otp-sms">SMS OTP</a>
+        <a href="/fixture/passkey">Passkey / WebAuthn</a>
+        <a href="/fixture/sso">Enterprise SSO (simulated)</a>
+        <a href="/fixture/inbox?mailbox=default">Test inbox</a>
+      </div>
+      <p class="note">
+        The experiment engine drives these pages automatically with synthetic inputs. Nothing
+        here is a real third-party service.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

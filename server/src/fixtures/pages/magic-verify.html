@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTrace controlled fixture — magic link verification</title>
+  <link rel="stylesheet" href="/fixture/assets/fixture.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <p class="eyebrow" data-variant-chip>CONTROLLED APP — MAGIC LINK VERIFY</p>
+      <h1>Verifying your link</h1>
+      <p class="status" role="status" id="status">Checking the one-time token…</p>
+      <div class="identity-result" id="result" hidden></div>
+      <p class="note">Tokens are single-use and expire quickly. Nothing is persisted.</p>
+    </section>
+  </main>
+  <script src="/fixture/assets/twintrace-fixture.js"></script>
+  <script>
+    (function () {
+      const status = document.getElementById("status");
+      const result = document.getElementById("result");
+
+      async function run() {
+        const token = new URLSearchParams(window.location.search).get("token");
+        if (!token) {
+          TTFixture.setStatus(status, "No token present in the link.", "error");
+          return;
+        }
+        const response = await TTFixture.postJson("/fixture/api/magic/verify", { token });
+        if (!response.ok) {
+          TTFixture.setStatus(status, response.data.error || "Token verification failed.", "error");
+          return;
+        }
+        const email = response.data.email;
+        await TTFixture.maybeBeacon(email);
+        result.hidden = false;
+        result.textContent = `Signed in with magic link for ${email}.`;
+        TTFixture.setStatus(status, `Signed in with magic link for ${email}.`, "ok");
+      }
+
+      run().catch((error) => TTFixture.setStatus(status, `Verification failed: ${error.message}`, "error"));
+    })();
+  </script>
+</body>
+</html>
