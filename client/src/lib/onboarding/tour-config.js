@@ -1,22 +1,22 @@
 /**
  * Centralized tour configuration for TwinTrace's existing modules.
- * Includes a dedicated Judge Demo Guide for live presentations.
+ * Written in simple, clear words so anyone can follow along easily.
  * Every selector targets a stable [data-tour="..."] attribute.
  */
 
 export const TOURS = [
   {
-    id: "judge-demo",
-    title: "Judge Demo Guide (5-Min Pitch)",
-    description: "Step-by-step presenter script showing what to click and what to say to a judge.",
+    id: "quick-demo",
+    title: "5-Minute Demo Walkthrough",
+    description: "A simple step-by-step guide showing how TwinTrace works and what to click.",
     route: "/app",
     steps: [
       {
         element: '[data-tour="dashboard-stats"]',
         popover: {
-          title: "1. Pitch the Core Idea (Dashboard)",
+          title: "1. What TwinTrace Does",
           description:
-            "Tell the judge: TwinTrace tests where personal data goes by running 4 isolated browser sessions (A1, A2, B, C) with synthetic data. Every number here comes from real captured experiments.",
+            "TwinTrace checks if a website secretly shares your email or phone number. It fills out a form 4 times using fake test details and watches where the data goes.",
           side: "bottom",
           align: "start"
         }
@@ -24,9 +24,9 @@ export const TOURS = [
       {
         element: '[data-tour="verdict-chart"]',
         popover: {
-          title: "2. Explain Honest Verdicts",
+          title: "2. Three Simple Results",
           description:
-            "Point out the three verdicts: PASS (approved destinations only), FAIL (leak detected, even if encoded), and CANNOT DECIDE (noisy baseline or HTTP 429 block, never guessed).",
+            "PASS means data only went to allowed places. FAIL means data leaked to an unallowed place, even if it was scrambled. CANNOT DECIDE means the site acted randomly or blocked the test.",
           side: "top",
           align: "start"
         }
@@ -34,9 +34,9 @@ export const TOURS = [
       {
         element: '[data-tour="sidebar-nav"]',
         popover: {
-          title: "3. Next: Run Leaky vs Fixed vs Noisy",
+          title: "3. Try the Three Demo Modes",
           description:
-            "Click Projects, open a project, and run Email + phone signup with Leaky (FAIL via Browser + Server flow), Fixed (PASS), and Noisy (CANNOT DECIDE).",
+            "Open Projects and run a test: Leaky shows a FAIL (catches a secret leak), Fixed shows a PASS (everything is safe), and Noisy shows CANNOT DECIDE (random noise).",
           side: "right",
           align: "start"
         }
@@ -44,9 +44,9 @@ export const TOURS = [
       {
         element: '[data-tour="recent-activity"]',
         popover: {
-          title: "4. Show Request-Level Evidence",
+          title: "4. See the Proof",
           description:
-            "Open any completed run here to show the 4-run table, the Server flow vs Browser flow badges, and the exact captured request payload.",
+            "Click any finished test here to see the 4 runs side by side, whether the leak came from the browser or the server, and the exact message that was sent.",
           side: "top",
           align: "start"
         }
@@ -54,9 +54,9 @@ export const TOURS = [
       {
         element: '[data-tour="help-launcher"]',
         popover: {
-          title: "5. Close with Auth Lab & Reports",
+          title: "5. Check Login Links & Save Reports",
           description:
-            "Finally, open Authentication Lab to demo the Google OAuth Permission Inspector (parses URLs locally without opening them) and Reports to export JSON or PDF.",
+            "Visit Authentication Lab to paste a Google login link and see what permissions it asks for. Visit Reports to download your results as JSON or PDF.",
           side: "bottom",
           align: "end"
         }
@@ -66,15 +66,15 @@ export const TOURS = [
   {
     id: "dashboard",
     title: "Dashboard & Workspace Tour",
-    description: "Learn how to navigate TwinTrace, read experiment verdicts, and launch audits.",
+    description: "Learn what each part of the main screen shows and how to move around.",
     route: "/app",
     steps: [
       {
         element: '[data-tour="sidebar-nav"]',
         popover: {
-          title: "Workspace Navigation",
+          title: "Main Menu",
           description:
-            "Switch between your Dashboard, Projects, Authentication Lab, Experiment History, Reports, and Settings.",
+            "Use this menu to jump between your Dashboard, Projects, Authentication Lab, Experiment History, Reports, and Settings.",
           side: "right",
           align: "start"
         }
@@ -82,9 +82,9 @@ export const TOURS = [
       {
         element: '[data-tour="dashboard-stats"]',
         popover: {
-          title: "Real Experiment Metrics",
+          title: "Quick Numbers",
           description:
-            "These four cards summarize your projects, completed four-run experiments, and how many passed or failed.",
+            "See how many projects you made, how many tests finished, and how many passed or failed.",
           side: "bottom",
           align: "start"
         }
@@ -92,9 +92,9 @@ export const TOURS = [
       {
         element: '[data-tour="verdict-chart"]',
         popover: {
-          title: "Verdict Distribution",
+          title: "Result Chart",
           description:
-            "Visualizes PASS, FAIL, and CANNOT DECIDE outcomes. TwinTrace never guesses when baseline runs disagree.",
+            "Shows your PASS, FAIL, and CANNOT DECIDE results at a glance. TwinTrace never guesses when results are unclear.",
           side: "top",
           align: "start"
         }
@@ -102,9 +102,9 @@ export const TOURS = [
       {
         element: '[data-tour="recent-activity"]',
         popover: {
-          title: "Recent Experiment Activity",
+          title: "Latest Tests",
           description:
-            "Jump directly into any recent four-run audit to inspect captured browser and server requests.",
+            "Click any test in this list to see which websites received the fake email or phone number.",
           side: "top",
           align: "start"
         }
@@ -114,7 +114,7 @@ export const TOURS = [
         popover: {
           title: "Help & Guided Tours",
           description:
-            "Reopen the welcome guide, start the Judge Demo Guide, or launch any module tour whenever you need.",
+            "Click here anytime to reopen the welcome guide or replay a tour for any page.",
           side: "bottom",
           align: "end"
         }
@@ -124,7 +124,7 @@ export const TOURS = [
   {
     id: "projects",
     title: "Project Management",
-    description: "Organize controlled privacy audits into projects and start new experiments.",
+    description: "Keep your privacy tests organized in folders called projects.",
     route: "/app/projects",
     steps: [
       {
@@ -132,7 +132,7 @@ export const TOURS = [
         popover: {
           title: "Create a Project",
           description:
-            "Group related four-run experiments into a project for each application or flow you want to audit.",
+            "Click here to make a new project folder for the website or signup form you want to test.",
           side: "bottom",
           align: "start"
         }
@@ -140,9 +140,9 @@ export const TOURS = [
       {
         element: '[data-tour="projects-list"]',
         popover: {
-          title: "Your Audit Projects",
+          title: "Your Projects",
           description:
-            "Open any project to view its experiments, or launch a new differential test directly.",
+            "Click any project to see its past tests or start a new 4-run check.",
           side: "top",
           align: "start"
         }
@@ -152,15 +152,15 @@ export const TOURS = [
   {
     id: "lab",
     title: "Authentication Lab & Inspector",
-    description: "Inspect Google OAuth URLs safely and explore simulated auth scenarios.",
+    description: "Check Google login links and test different ways people sign in.",
     route: "/app/lab",
     steps: [
       {
         element: '[data-tour="permission-inspector"]',
         popover: {
-          title: "Google OAuth Permission Inspector",
+          title: "Google Login Link Checker",
           description:
-            "Click 'Load example' or paste any Google authorization URL to inspect its redirect address and scopes locally without opening or storing it.",
+            "Paste a Google login link here to see what data the app is asking for in plain words, without opening or saving the link.",
           side: "bottom",
           align: "start"
         }
@@ -168,9 +168,9 @@ export const TOURS = [
       {
         element: '[data-tour="lab-scenarios"]',
         popover: {
-          title: "Simulated Auth Scenarios",
+          title: "Different Login Tests",
           description:
-            "Explore how password login, OAuth, magic links, OTP codes, passkeys, and SSO behave under differential testing.",
+            "Test how password signups, Google login, magic links, text codes, and passkeys handle your data.",
           side: "top",
           align: "start"
         }
@@ -180,15 +180,15 @@ export const TOURS = [
   {
     id: "history",
     title: "Experiment History",
-    description: "Filter past runs by scenario or verdict and inspect request timelines.",
+    description: "Look back at all your past tests and filter them.",
     route: "/app/experiments",
     steps: [
       {
         element: '[data-tour="history-list"]',
         popover: {
-          title: "Captured Experiment History",
+          title: "All Past Tests",
           description:
-            "Review every completed or running four-run experiment and open detailed evidence reports.",
+            "Find any test you ran before and open it to view every captured request.",
           side: "top",
           align: "start"
         }
@@ -198,15 +198,15 @@ export const TOURS = [
   {
     id: "reports",
     title: "Audit Reports",
-    description: "Export structured JSON evidence or branded PDF audit reports.",
+    description: "Download your test results as JSON or PDF files.",
     route: "/app/reports",
     steps: [
       {
         element: '[data-tour="reports-list"]',
         popover: {
-          title: "Downloadable Audit Reports",
+          title: "Save Your Results",
           description:
-            "Export machine-readable JSON or formatted PDF reports for any completed experiment.",
+            "Click to download a neat PDF summary or a JSON data file for any finished test.",
           side: "top",
           align: "start"
         }
@@ -216,15 +216,15 @@ export const TOURS = [
   {
     id: "settings",
     title: "Account Settings",
-    description: "Manage your profile, password, and active sessions.",
+    description: "Check your account info and change your password.",
     route: "/app/settings",
     steps: [
       {
         element: '[data-tour="settings-account"]',
         popover: {
-          title: "Account & Session Controls",
+          title: "Your Account",
           description:
-            "Verify your signed-in account details, update your password, or sign out all active sessions.",
+            "View your email, change your password, or sign out from all devices here.",
           side: "bottom",
           align: "start"
         }
