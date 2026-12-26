@@ -12,8 +12,7 @@ export default function WelcomeDialog({ onStart, onStartQuickDemo, onSkip }) {
         </p>
         <ul className="onboarding-list">
           <li>
-            <strong>4-Run Check:</strong> compares 4 safe test runs to catch hidden or scrambled
-            data leaks.
+            <strong>4-Run Check:</strong> compares 4 safe test runs to catch hidden data leaks.
           </li>
           <li>
             <strong>Login Link Checker:</strong> reads Google login links in your browser to explain

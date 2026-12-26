@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, SCENARIO_LABELS } from "../api.js";
 import { Spinner, ErrorBanner, StatusBadge } from "../components/ui.jsx";
 
 export default function ExperimentRunning() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [status, setStatus] = useState(null);
   const [error, setError] = useState(null);
 
@@ -19,12 +20,12 @@ export default function ExperimentRunning() {
         setStatus(data);
         if (data.status === "completed") {
           if (data.result) {
-            window.location.href = `/app/experiments/${id}`;
+            navigate(`/app/experiments/${id}`, { replace: true });
           }
           return;
         }
         if (data.status === "failed") return;
-        timer = setTimeout(poll, 1200);
+        timer = setTimeout(poll, 700);
       } catch (err) {
         if (active) setError(err.message);
       }

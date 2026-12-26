@@ -1,6 +1,6 @@
 /**
  * Centralized tour configuration for TwinTrace's existing modules.
- * Written in simple, clear words so anyone can follow along easily.
+ * Written in very simple, everyday words so anyone can understand it easily.
  * Every selector targets a stable [data-tour="..."] attribute.
  */
 
@@ -16,7 +16,7 @@ export const TOURS = [
         popover: {
           title: "1. What TwinTrace Does",
           description:
-            "TwinTrace checks if a website secretly shares your email or phone number. It fills out a form 4 times using fake test details and watches where the data goes.",
+            "TwinTrace checks if a website secretly shares your email or phone number. It fills out a form 4 times using fake details and watches where the data goes.",
           side: "bottom",
           align: "start"
         }
@@ -26,19 +26,19 @@ export const TOURS = [
         popover: {
           title: "2. Three Simple Results",
           description:
-            "PASS means data only went to allowed places. FAIL means data leaked to an unallowed place, even if it was scrambled. CANNOT DECIDE means the site acted randomly or blocked the test.",
+            "PASS means data only went to allowed places. FAIL means data leaked to an unallowed place, even if it was hidden. CANNOT DECIDE means the site acted randomly or blocked the test.",
           side: "top",
           align: "start"
         }
       },
       {
-        element: '[data-tour="sidebar-nav"]',
+        element: '[data-tour="nav-projects"]',
         popover: {
-          title: "3. Try the Three Demo Modes",
+          title: "3. Open Projects to Run a Test",
           description:
-            "Open Projects and run a test: Leaky shows a FAIL (catches a secret leak), Fixed shows a PASS (everything is safe), and Noisy shows CANNOT DECIDE (random noise).",
+            "Click Projects here, open a project, and run a test: Leaky gives FAIL (catches a secret leak), Fixed gives PASS (safe), and Noisy gives CANNOT DECIDE (random noise).",
           side: "right",
-          align: "start"
+          align: "center"
         }
       },
       {
@@ -52,13 +52,13 @@ export const TOURS = [
         }
       },
       {
-        element: '[data-tour="help-launcher"]',
+        element: '[data-tour="nav-lab"]',
         popover: {
           title: "5. Check Login Links & Save Reports",
           description:
-            "Visit Authentication Lab to paste a Google login link and see what permissions it asks for. Visit Reports to download your results as JSON or PDF.",
-          side: "bottom",
-          align: "end"
+            "Click Authentication Lab here to paste a Google login link and see what it asks for. Then click Reports below to download your results as JSON or PDF.",
+          side: "right",
+          align: "center"
         }
       }
     ]

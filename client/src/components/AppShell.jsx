@@ -49,10 +49,10 @@ export default function AppShell() {
           <NavLink to="/app" end className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
             <NavIcon path={NAV_ICONS.dashboard} /> Dashboard
           </NavLink>
-          <NavLink to="/app/projects" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+          <NavLink to="/app/projects" data-tour="nav-projects" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
             <NavIcon path={NAV_ICONS.projects} /> Projects
           </NavLink>
-          <NavLink to="/app/lab" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+          <NavLink to="/app/lab" data-tour="nav-lab" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
             <NavIcon path={NAV_ICONS.lab} /> Authentication Lab
           </NavLink>
           <div className="nav-section">Testing</div>

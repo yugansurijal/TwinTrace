@@ -249,6 +249,7 @@ function handleStaticDemo(path, { method = "GET", body } = {}) {
 
   if (path === "/experiments" && method === "POST") {
     const experiment = buildDemoExperiment(body?.projectId, body || {});
+    experiment._pollStep = 0;
     store.experiments.unshift(experiment);
     saveDemoStore(store);
     return { experiment };
@@ -262,10 +263,38 @@ function handleStaticDemo(path, { method = "GET", body } = {}) {
     return { experiments: store.experiments };
   }
 
+  if (path.endsWith("/status") && path.startsWith("/experiments/")) {
+    const id = path.split("/")[2];
+    const experiment = store.experiments.find((e) => e.id === id) || store.experiments[0];
+    if (!experiment) {
+      return { status: "failed", error: "Experiment not found." };
+    }
+    const labels = ["A1", "A2", "B", "C"];
+    const step = typeof experiment._pollStep === "number" ? experiment._pollStep : 4;
+    if (step < 4) {
+      experiment._pollStep = step + 1;
+      saveDemoStore(store);
+      return {
+        status: "running",
+        result: null,
+        progress: {
+          totalRuns: 4,
+          completedRuns: step,
+          currentRun: labels[step]
+        }
+      };
+    }
+    return {
+      status: "completed",
+      result: experiment.result || experiment.verdict || "PASS",
+      progress: { totalRuns: 4, completedRuns: 4, currentRun: null }
+    };
+  }
+
   if (path.startsWith("/experiments/")) {
     const id = path.split("/")[2];
     const experiment = store.experiments.find((e) => e.id === id) || store.experiments[0];
-    return { experiment, status: experiment?.status || "PASS" };
+    return { experiment, status: experiment?.status || "completed", result: experiment?.result };
   }
 
   if (path === "/stats") {
