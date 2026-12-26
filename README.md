@@ -28,6 +28,7 @@ A cybersecurity tool that uncovers hidden personal data leakage in web applicati
 
 ---
 
+
 ## Overview
 
 **TwinTrace** is a digital privacy auditing tool that detects potentially unauthorized sharing of personal information within web applications. It acts as a digital watchdog, revealing hidden data transfers to promote transparency and trust.
