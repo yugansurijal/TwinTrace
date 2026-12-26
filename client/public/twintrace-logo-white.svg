@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240">
+<g fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round">
+<path d="M169 49 C107 49 61 95 61 140 C61 185 107 231 169 231"/>
+<path d="M184 85 C150 85 123 109 123 140 C123 171 150 195 184 195"/>
+</g>
+<path d="M201 121 L210 138 L227 147 L210 156 L201 173 L192 156 L175 147 L192 138 Z" fill="#FFFFFF"/>
+<circle cx="201" cy="147" r="4.5" fill="none"/>
+<text x="270" y="163" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="700" letter-spacing="-3" fill="#FFFFFF">TwinTrace</text>
+</svg>

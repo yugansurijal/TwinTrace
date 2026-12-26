@@ -3,11 +3,313 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
     <meta name="description" content="TwinTrace controlled signup-flow demo" />
     <title>TwinTrace Demo</title>
+    <style>
+      /* Controlled fixture — styled to match design.md (Apple-design-analysis)
+         with zero external network requests. */
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: #f5f5f7;
+        color: #1d1d1f;
+        font-family: "SF Pro Text", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 17px;
+        line-height: 1.47;
+        letter-spacing: -0.374px;
+        -webkit-font-smoothing: antialiased;
+      }
+      .fixture-top {
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 22px;
+        background: #000000;
+        color: #ffffff;
+        font-size: 12px;
+        letter-spacing: -0.12px;
+      }
+      .fixture-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #cccccc;
+        font-size: 12px;
+      }
+      .fixture-badge i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #2997ff;
+      }
+      .fixture-top a {
+        color: #2997ff;
+        font-weight: 400;
+        text-decoration: none;
+      }
+      .fixture-top a:hover {
+        text-decoration: underline;
+      }
+      .page {
+        width: min(100%, 460px);
+        margin: auto;
+        padding: 36px 20px;
+      }
+      .panel {
+        background: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-radius: 18px;
+        padding: 32px 28px 26px;
+      }
+      .eyebrow {
+        margin: 0;
+        color: #7a7a7a;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: -0.12px;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 8px 0 8px;
+        font-family: "SF Pro Display", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 34px;
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.374px;
+        color: #1d1d1f;
+      }
+      .intro {
+        margin: 0;
+        color: #333333;
+        font-size: 17px;
+        line-height: 1.47;
+        letter-spacing: -0.374px;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+        margin-top: 18px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.29;
+        letter-spacing: -0.224px;
+        color: #333333;
+      }
+      .field select,
+      .field input {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 14px;
+        font: inherit;
+        font-weight: 400;
+        font-size: 17px;
+        letter-spacing: -0.374px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #1d1d1f;
+        outline: none;
+      }
+      .field select:focus,
+      .field input:focus {
+        border-color: #0071e3;
+        outline: 2px solid rgba(0, 113, 227, 0.18);
+      }
+      button[type="submit"] {
+        width: 100%;
+        margin-top: 22px;
+        padding: 11px 22px;
+        font: inherit;
+        font-size: 17px;
+        font-weight: 400;
+        letter-spacing: -0.374px;
+        border: 0;
+        border-radius: 9999px;
+        background: #0066cc;
+        color: #ffffff;
+        cursor: pointer;
+        transition: transform 150ms cubic-bezier(0.3, 0.7, 0.4, 1);
+      }
+      button[type="submit"]:active {
+        transform: scale(0.95);
+      }
+      button[type="submit"]:focus-visible {
+        outline: 2px solid #0071e3;
+        outline-offset: 2px;
+      }
+      .status {
+        margin: 18px 0 0;
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: #f5f5f7;
+        color: #333333;
+        font-size: 14px;
+        line-height: 1.43;
+        letter-spacing: -0.224px;
+      }
+      .allow-list {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 18px;
+        padding: 12px 14px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      .allow-list span {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        color: #333333;
+      }
+      .note {
+        margin: 12px 0 0;
+        color: #7a7a7a;
+        font-size: 12px;
+        line-height: 1.4;
+        letter-spacing: -0.12px;
+      }
+      .fixture-foot {
+        margin: 16px 0 0;
+        text-align: center;
+        color: #7a7a7a;
+        font-size: 12px;
+        letter-spacing: -0.12px;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <header class="fixture-top">
+      <span class="fixture-badge"><i></i>Controlled demo target</span>
+      <a href="/app.html">Open TwinTrace workspace &rarr;</a>
+    </header>
+
+    <main class="page">
+      <section class="panel">
+        <p class="eyebrow">Controlled security demo</p>
+        <h1>TwinTrace</h1>
+        <p class="intro">
+          Check which destinations receive signup data. Use fake details only.
+        </p>
+
+        <label class="field">
+          <span>App version</span>
+          <select id="version">
+            <option value="leaky">Leaky</option>
+            <option value="fixed">Fixed</option>
+            <option value="noisy">Noisy</option>
+          </select>
+        </label>
+
+        <form id="signup-form">
+          <label class="field">
+            <span>Email address</span>
+            <input type="email" id="email" placeholder="alex@example.test" autocomplete="off" required />
+          </label>
+
+          <label class="field">
+            <span>Phone number</span>
+            <input type="tel" id="phone" placeholder="+9779800000000" autocomplete="off" required />
+          </label>
+
+          <button type="submit">Submit signup</button>
+        </form>
+
+        <p class="status" id="status" role="status">Use fake details for this demo.</p>
+
+        <div class="allow-list">
+          <strong>Approved demo destinations</strong>
+          <span>mail.test &middot; sms.test</span>
+        </div>
+        <p class="note">
+          analytics.test and ads.test are intentionally not approved.
+          All destinations are reserved test hostnames, not real services.
+        </p>
+      </section>
+      <p class="fixture-foot">This page is the application under test. The TwinTrace runner visits it in isolated sessions.</p>
+    </main>
+
+    <script>
+      const DEMO_KEY = "twintrace-demo-key";
+      const versionSelect = document.getElementById("version");
+      const emailInput = document.getElementById("email");
+      const phoneInput = document.getElementById("phone");
+      const form = document.getElementById("signup-form");
+      const statusEl = document.getElementById("status");
+
+      function xorToBase64(value, key) {
+        const input = new TextEncoder().encode(value);
+        const secret = new TextEncoder().encode(key);
+        const output = input.map((byte, index) => byte ^ secret[index % secret.length]);
+        return btoa(String.fromCharCode(...output));
+      }
+
+      async function sendFakeRequest(url, payload) {
+        return fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      }
+
+      async function handleEmailBlur() {
+        if (!emailInput.value.trim()) return;
+        const version = versionSelect.value;
+
+        if (version === "leaky") {
+          try {
+            await sendFakeRequest("http://analytics.test/collect", {
+              value: xorToBase64(emailInput.value.trim(), DEMO_KEY)
+            });
+            statusEl.textContent = "Demo analytics request sent.";
+          } catch {
+            statusEl.textContent = "Analytics request attempted; the local test runner will capture it.";
+          }
+        }
+
+        if (version === "noisy") {
+          try {
+            const generatedKey = await crypto.subtle.generateKey(
+              { name: "AES-GCM", length: 128 },
+              true,
+              ["encrypt", "decrypt"]
+            );
+            const rawKey = await crypto.subtle.exportKey("raw", generatedKey);
+            const value = btoa(String.fromCharCode(...new Uint8Array(rawKey)));
+            await sendFakeRequest("http://ads.test/event", { value });
+            statusEl.textContent = "Demo random-value request sent.";
+          } catch {
+            statusEl.textContent = "Random-value request attempted; the local test runner will capture it.";
+          }
+        }
+      }
+
+      async function handleSubmit(event) {
+        event.preventDefault();
+        if (!emailInput.value.trim() || !phoneInput.value.trim()) {
+          statusEl.textContent = "Enter both fake email and fake phone values.";
+          return;
+        }
+
+        try {
+          await Promise.all([
+            sendFakeRequest("http://mail.test/send", { email: emailInput.value.trim() }),
+            sendFakeRequest("http://sms.test/send", { phone: phoneInput.value.trim() })
+          ]);
+          statusEl.textContent = "Signup requests sent to the demo destinations.";
+        } catch {
+          statusEl.textContent = "Signup requests attempted; the local test runner will capture them.";
+        }
+      }
+
+      emailInput.addEventListener("blur", handleEmailBlur);
+      form.addEventListener("submit", handleSubmit);
+    </script>
   </body>
 </html>

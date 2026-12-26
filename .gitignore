@@ -4,3 +4,5 @@ dist/
 .DS_Store
 playwright-report/
 test-results/
+# Runtime store for users, sessions and projects — never commit local accounts.
+server/data/

@@ -1,136 +1,65 @@
-import { useState } from "react";
-
-const DEMO_KEY = "twintrace-demo-key";
-
-function xorToBase64(value, key) {
-  const input = new TextEncoder().encode(value);
-  const secret = new TextEncoder().encode(key);
-  const output = input.map((byte, index) => byte ^ secret[index % secret.length]);
-  return btoa(String.fromCharCode(...output));
-}
-
-async function sendFakeRequest(url, payload) {
-  // All destination hostnames use the reserved .test domain.
-  // Playwright will intercept these requests before they can leave the browser.
-  return fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-}
+import { useEffect, useState } from "react";
+import { api } from "./api.js";
+import AuthView from "./views/AuthView.jsx";
+import DashboardView from "./views/DashboardView.jsx";
+import ExperimentView from "./views/ExperimentView.jsx";
+import AccountView from "./views/AccountView.jsx";
+import Sidebar from "./components/Sidebar.jsx";
+import MobileNavigation from "./components/MobileNavigation.jsx";
+import LoadingState from "./components/LoadingState.jsx";
 
 export default function App() {
-  const [version, setVersion] = useState("leaky");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("Use fake details for this demo.");
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [view, setView] = useState("overview");
+  const [selectedProject, setSelectedProject] = useState(null);
 
-  async function handleEmailBlur() {
-    if (!email.trim()) return;
+  useEffect(() => {
+    api("/auth/me")
+      .then((result) => setUser(result.user))
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
+  }, []);
 
-    if (version === "leaky") {
-      try {
-        await sendFakeRequest("http://analytics.test/collect", {
-          value: xorToBase64(email.trim(), DEMO_KEY)
-        });
-        setMessage("Demo analytics request sent.");
-      } catch {
-        setMessage("Analytics request attempted; the local test runner will capture it.");
-      }
-    }
-
-    if (version === "noisy") {
-      try {
-        const generatedKey = await crypto.subtle.generateKey(
-          { name: "AES-GCM", length: 128 },
-          true,
-          ["encrypt", "decrypt"]
-        );
-        const rawKey = await crypto.subtle.exportKey("raw", generatedKey);
-        const value = btoa(String.fromCharCode(...new Uint8Array(rawKey)));
-        await sendFakeRequest("http://ads.test/event", { value });
-        setMessage("Demo random-value request sent.");
-      } catch {
-        setMessage("Random-value request attempted; the local test runner will capture it.");
-      }
-    }
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (!email.trim() || !phone.trim()) {
-      setMessage("Enter both fake email and fake phone values.");
-      return;
-    }
-
+  async function logout() {
     try {
-      await Promise.all([
-        sendFakeRequest("http://mail.test/send", { email: email.trim() }),
-        sendFakeRequest("http://sms.test/send", { phone: phone.trim() })
-      ]);
-      setMessage("Signup requests sent to the demo destinations.");
-    } catch {
-      setMessage("Signup requests attempted; the local test runner will capture them.");
+      await api("/auth/logout", { method: "POST", body: "{}" });
+    } finally {
+      setUser(null);
+      setView("overview");
+      setSelectedProject(null);
     }
   }
+
+  function openProject(project) {
+    setSelectedProject(project ?? null);
+    setView("experiment");
+  }
+
+  if (loading) return <LoadingState />;
+  if (!user) return <AuthView onAuthenticated={setUser} />;
 
   return (
-    <main className="page">
-      <section className="panel">
-        <p className="eyebrow">CONTROLLED SECURITY DEMO</p>
-        <h1>TwinTrace</h1>
-        <p className="intro">
-          Check which destinations receive signup data. Use fake details only.
-        </p>
-
-        <label className="field">
-          <span>App version</span>
-          <select value={version} onChange={(event) => setVersion(event.target.value)}>
-            <option value="leaky">Leaky</option>
-            <option value="fixed">Fixed</option>
-            <option value="noisy">Noisy</option>
-          </select>
-        </label>
-
-        <form onSubmit={handleSubmit}>
-          <label className="field">
-            <span>Email address</span>
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              onBlur={handleEmailBlur}
-              placeholder="alex@example.test"
-              autoComplete="off"
-              required
-            />
-          </label>
-
-          <label className="field">
-            <span>Phone number</span>
-            <input
-              type="tel"
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              placeholder="+9779800000000"
-              autoComplete="off"
-              required
-            />
-          </label>
-
-          <button type="submit">Submit signup</button>
-        </form>
-
-        <p className="status" role="status">{message}</p>
-        <div className="allow-list">
-          <strong>Approved demo destinations</strong>
-          <span>mail.test · sms.test</span>
+    <div className="app-shell">
+      <Sidebar view={view} onNavigate={setView} user={user} onSignOut={logout} />
+      <main className="workspace-main">
+        {view === "experiment" ? (
+          <ExperimentView project={selectedProject} onBack={() => setView("overview")} />
+        ) : view === "account" ? (
+          <AccountView user={user} onSignOut={logout} />
+        ) : (
+          <div className="page">
+            <DashboardView onOpenProject={openProject} />
+          </div>
+        )}
+      </main>
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <span>TwinTrace · Controlled Differential Privacy Testing</span>
+          <span>Synthetic data only · Reserved .test destinations</span>
         </div>
-        <p className="note">
-          analytics.test and ads.test are intentionally not approved.
-          All destinations are reserved test hostnames, not real services.
-        </p>
-      </section>
-    </main>
+      </footer>
+      <MobileNavigation view={view} onNavigate={setView} onSignOut={logout} />
+    </div>
   );
 }

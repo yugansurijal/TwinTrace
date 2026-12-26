@@ -28,7 +28,6 @@ A cybersecurity tool that uncovers hidden personal data leakage in web applicati
 
 ---
 
-
 ## Overview
 
 **TwinTrace** is a digital privacy auditing tool that detects potentially unauthorized sharing of personal information within web applications. It acts as a digital watchdog, revealing hidden data transfers to promote transparency and trust.
@@ -124,6 +123,22 @@ An **Influence Map** shows which data affects which destination and field.
 | Backend | Node.js, Express.js |
 | Browser Automation | Playwright |
 
+## Run locally
+
+Requirements: Node.js 20 or newer.
+
+```sh
+npm install
+npx playwright install chromium
+npm run dev
+```
+
+The web app serves two pages from one Vite project: the controlled signup
+fixture at `http://127.0.0.1:5173` and the TwinTrace workspace at
+`http://127.0.0.1:5173/app.html`. The API listens at `http://127.0.0.1:4000`.
+Run the backend tests with `npm test --workspace=server` and build the frontend
+with `npm run build --workspace=client`.
+
 ## Applications
 
 - Web application security testing
@@ -135,6 +150,8 @@ An **Influence Map** shows which data affects which destination and field.
 ## Project Status
 
 TwinTrace is a **proof-of-concept prototype** that demonstrates personal data leakage detection in controlled testing environments.
+
+The workspace adds user accounts and project organisation, backed by the Express API (`server/workspace.js`). Experiments run on demand; results are not persisted as run history and there is no report export.
 
 ## Roadmap
 
