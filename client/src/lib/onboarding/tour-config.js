@@ -1,9 +1,68 @@
 /**
  * Centralized tour configuration for TwinTrace's existing modules.
+ * Includes a dedicated Judge Demo Guide for live presentations.
  * Every selector targets a stable [data-tour="..."] attribute.
  */
 
 export const TOURS = [
+  {
+    id: "judge-demo",
+    title: "Judge Demo Guide (5-Min Pitch)",
+    description: "Step-by-step presenter script showing what to click and what to say to a judge.",
+    route: "/app",
+    steps: [
+      {
+        element: '[data-tour="dashboard-stats"]',
+        popover: {
+          title: "1. Pitch the Core Idea (Dashboard)",
+          description:
+            "Tell the judge: TwinTrace tests where personal data goes by running 4 isolated browser sessions (A1, A2, B, C) with synthetic data. Every number here comes from real captured experiments.",
+          side: "bottom",
+          align: "start"
+        }
+      },
+      {
+        element: '[data-tour="verdict-chart"]',
+        popover: {
+          title: "2. Explain Honest Verdicts",
+          description:
+            "Point out the three verdicts: PASS (approved destinations only), FAIL (leak detected, even if encoded), and CANNOT DECIDE (noisy baseline or HTTP 429 block, never guessed).",
+          side: "top",
+          align: "start"
+        }
+      },
+      {
+        element: '[data-tour="sidebar-nav"]',
+        popover: {
+          title: "3. Next: Run Leaky vs Fixed vs Noisy",
+          description:
+            "Click Projects, open a project, and run Email + phone signup with Leaky (FAIL via Browser + Server flow), Fixed (PASS), and Noisy (CANNOT DECIDE).",
+          side: "right",
+          align: "start"
+        }
+      },
+      {
+        element: '[data-tour="recent-activity"]',
+        popover: {
+          title: "4. Show Request-Level Evidence",
+          description:
+            "Open any completed run here to show the 4-run table, the Server flow vs Browser flow badges, and the exact captured request payload.",
+          side: "top",
+          align: "start"
+        }
+      },
+      {
+        element: '[data-tour="help-launcher"]',
+        popover: {
+          title: "5. Close with Auth Lab & Reports",
+          description:
+            "Finally, open Authentication Lab to demo the Google OAuth Permission Inspector (parses URLs locally without opening them) and Reports to export JSON or PDF.",
+          side: "bottom",
+          align: "end"
+        }
+      }
+    ]
+  },
   {
     id: "dashboard",
     title: "Dashboard & Workspace Tour",
@@ -55,7 +114,7 @@ export const TOURS = [
         popover: {
           title: "Help & Guided Tours",
           description:
-            "Reopen the welcome guide or launch any module tour whenever you need a refresher.",
+            "Reopen the welcome guide, start the Judge Demo Guide, or launch any module tour whenever you need.",
           side: "bottom",
           align: "end"
         }
@@ -101,7 +160,7 @@ export const TOURS = [
         popover: {
           title: "Google OAuth Permission Inspector",
           description:
-            "Paste any Google authorization URL to inspect its redirect address and scopes locally without opening or storing it.",
+            "Click 'Load example' or paste any Google authorization URL to inspect its redirect address and scopes locally without opening or storing it.",
           side: "bottom",
           align: "start"
         }

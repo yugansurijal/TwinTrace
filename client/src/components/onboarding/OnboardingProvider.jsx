@@ -107,6 +107,7 @@ export function OnboardingProvider({ children }) {
       {showWelcome && (
         <WelcomeDialog
           onStart={() => startTour("dashboard")}
+          onStartJudgeDemo={() => startTour("judge-demo")}
           onSkip={dismissWelcome}
         />
       )}

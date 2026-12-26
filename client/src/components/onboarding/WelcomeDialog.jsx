@@ -1,4 +1,4 @@
-export default function WelcomeDialog({ onStart, onSkip }) {
+export default function WelcomeDialog({ onStart, onStartJudgeDemo, onSkip }) {
   return (
     <div className="onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
       <div className="onboarding-dialog card">
@@ -26,6 +26,9 @@ export default function WelcomeDialog({ onStart, onSkip }) {
         <div className="onboarding-actions">
           <button type="button" className="btn btn-primary" onClick={onStart}>
             Start Tour
+          </button>
+          <button type="button" className="btn btn-soft" onClick={onStartJudgeDemo}>
+            Judge Demo Guide
           </button>
           <button type="button" className="btn btn-ghost" onClick={onSkip}>
             Skip for Now
