@@ -67,7 +67,7 @@ function saveDemoStore(store) {
 function buildDemoExperiment(projectId, { scenario = "signup", variant = "leaky" }) {
   const id = `demo-${Date.now().toString(36)}`;
   const now = Date.now();
-  const status = variant === "leaky" ? "FAIL" : variant === "fixed" ? "PASS" : "CANNOT DECIDE";
+  const verdict = variant === "leaky" ? "FAIL" : variant === "fixed" ? "PASS" : "CANNOT DECIDE";
   const reason =
     variant === "leaky"
       ? "EMAIL-dependent encoded data reached analytics.test (unapproved destination)."
@@ -129,8 +129,9 @@ function buildDemoExperiment(projectId, { scenario = "signup", variant = "leaky"
     projectId,
     scenario,
     variant,
-    status,
-    verdict: status,
+    status: "completed",
+    result: verdict,
+    verdict,
     reason,
     summary: reason,
     created_at: now,
@@ -269,15 +270,25 @@ function handleStaticDemo(path, { method = "GET", body } = {}) {
 
   if (path === "/stats") {
     const exps = store.experiments;
+    const byScenarioMap = {};
+    for (const e of exps) {
+      const k = `${e.scenario}|${e.variant}`;
+      byScenarioMap[k] = {
+        scenario: e.scenario,
+        variant: e.variant,
+        count: (byScenarioMap[k]?.count || 0) + 1
+      };
+    }
     return {
       projects: store.projects.length,
       experiments: exps.length,
-      verdicts: {
-        PASS: exps.filter((e) => e.status === "PASS").length,
-        FAIL: exps.filter((e) => e.status === "FAIL").length,
-        "CANNOT DECIDE": exps.filter((e) => e.status === "CANNOT DECIDE").length
+      byResult: {
+        PASS: exps.filter((e) => (e.result || e.status) === "PASS").length,
+        FAIL: exps.filter((e) => (e.result || e.status) === "FAIL").length,
+        "CANNOT DECIDE": exps.filter((e) => (e.result || e.status) === "CANNOT DECIDE").length
       },
-      byScenario: []
+      recent: exps.slice(0, 8),
+      scenarioBreakdown: Object.values(byScenarioMap)
     };
   }
 

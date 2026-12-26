@@ -41,7 +41,7 @@ export default function AppShell() {
     <div className="app-shell">
       <aside className="sidebar">
         <Link to="/app" className="sidebar-brand" style={{ textDecoration: "none" }}>
-          <img src="/twintrace-logo.png" alt="TwinTrace" style={{ width: "auto", height: 28, borderRadius: 0 }} />
+          <img src="/twintrace-logo.png" alt="TwinTrace" style={{ width: "auto", height: 36, borderRadius: 0 }} />
         </Link>
         <nav className="nav">
           <div className="nav-section">Workspace</div>
