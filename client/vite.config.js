@@ -12,6 +12,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
+<<<<<<< HEAD
       "/api": {
         target: "http://127.0.0.1:4000",
         changeOrigin: false
@@ -25,5 +26,14 @@ export default defineConfig({
         app: resolve(__dirname, "app.html")
       }
     }
+=======
+      "/api": { target: "http://127.0.0.1:4000", changeOrigin: false },
+      "/fixture": { target: "http://127.0.0.1:4000", changeOrigin: false }
+    }
+  },
+  build: {
+    outDir: "dist",
+    sourcemap: false
+>>>>>>> 7c8502a8dfb67884cca04402c4c1db3edc68b3bd
   }
 });

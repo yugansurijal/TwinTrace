@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTrace controlled fixture — OAuth sign-in</title>
+  <link rel="stylesheet" href="/fixture/assets/fixture.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <p class="eyebrow" data-variant-chip>CONTROLLED APP — OAUTH CLIENT</p>
+      <h1>Sign in to the fixture app</h1>
+      <p class="intro">
+        This app delegates sign-in to a locally simulated identity provider with a real
+        authorization-code flow, state validation and PKCE.
+      </p>
+
+      <button id="start-oauth" type="button">Continue with Google (simulated)</button>
+
+      <p class="status" role="status" id="status">Click the button to start the authorization-code flow.</p>
+      <div class="allow-list">
+        <strong>Protocol destination</strong>
+        <span class="approved">accounts.oauth-sim.test (local simulation)</span>
+        <span class="unapproved">analytics.test · ads.test (not approved)</span>
+      </div>
+      <p class="note">
+        SIMULATED OAUTH PROVIDER — NOT GOOGLE. No real Google service is contacted, and no
+        real account credentials are requested anywhere in this flow.
+      </p>
+    </section>
+  </main>
+  <script src="/fixture/assets/twintrace-fixture.js"></script>
+  <script>
+    (function () {
+      const status = document.getElementById("status");
+      const button = document.getElementById("start-oauth");
+
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        TTFixture.setStatus(status, "Preparing authorization request…");
+        // The variant is carried through the redirect chain via sessionStorage
+        // so the callback page can apply the same beacon policy.
+        sessionStorage.setItem("tt-variant", TTFixture.variant());
+        const state = TTFixture.randomB64url(16);
+        const verifier = TTFixture.randomB64url(32);
+        const challenge = await TTFixture.sha256B64url(verifier);
+        // Same-origin storage survives the redirect chain back to the callback.
+        sessionStorage.setItem("tt-oauth-state", state);
+        sessionStorage.setItem("tt-oauth-verifier", verifier);
+
+        const redirectUri = `${window.location.origin}/fixture/oauth/callback`;
+        const authorize = new URL("https://accounts.oauth-sim.test/authorize");
+        authorize.searchParams.set("response_type", "code");
+        authorize.searchParams.set("client_id", "twintrace-fixture-app");
+        authorize.searchParams.set("redirect_uri", redirectUri);
+        authorize.searchParams.set("scope", TTFixture.param("scope") || "openid email profile");
+        authorize.searchParams.set("state", state);
+        authorize.searchParams.set("code_challenge", challenge);
+        authorize.searchParams.set("code_challenge_method", "S256");
+        authorize.searchParams.set("prompt", "consent");
+        window.location.assign(authorize.toString());
+      });
+    })();
+  </script>
+</body>
+</html>

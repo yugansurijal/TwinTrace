@@ -2,11 +2,18 @@
   "name": "twintrace",
   "private": true,
   "version": "1.0.0",
+  "description": "TwinTrace - privacy-flow auditing platform with differential testing",
   "workspaces": ["client", "server"],
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
     "dev": "concurrently \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
-    "start": "npm run start -w server"
+    "start": "npm run start -w server",
+    "test": "npm run test -w server",
+    "test:e2e": "npm run test:e2e -w server",
+    "test:all": "npm run test:all -w server"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

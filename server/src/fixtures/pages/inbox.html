@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTrace test inbox</title>
+  <link rel="stylesheet" href="/fixture/assets/fixture.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <p class="eyebrow">TEST-ONLY LOCAL INBOX</p>
+      <h1>Simulated deliveries</h1>
+      <p class="intro">
+        Magic links and one-time codes that the controlled apps "send" through mail.test and
+        sms.test are surfaced here. This interface exists for testing only and never contacts
+        a real email or SMS provider.
+      </p>
+      <ul class="message-list" id="messages"></ul>
+      <p class="status" role="status" id="status">Waiting for deliveries…</p>
+    </section>
+  </main>
+  <script src="/fixture/assets/twintrace-fixture.js"></script>
+  <script>
+    (function () {
+      const list = document.getElementById("messages");
+      const status = document.getElementById("status");
+      const mailbox = TTFixture.param("mailbox") || "default";
+
+      async function poll() {
+        try {
+          const response = await fetch(`/fixture/__inbox/${encodeURIComponent(mailbox)}`);
+          const data = await response.json();
+          const messages = data.messages ?? [];
+          list.innerHTML = "";
+          if (messages.length === 0) {
+            status.textContent = "No deliveries yet for this mailbox.";
+            return false;
+          }
+          for (const message of [...messages].reverse()) {
+            const item = document.createElement("li");
+            item.className = "message";
+            if (message.kind === "magic" && message.link) {
+              item.innerHTML = `<strong>Magic link</strong> for ${message.to}<br>
+                <a class="open-link" href="${message.link}" data-testid="open-link">Open magic link</a>`;
+            } else if (message.code) {
+              item.innerHTML = `<strong>${message.kind === "otp-sms" ? "SMS" : "Email"} code</strong> for ${message.to}<br>
+                <span class="otp-code" data-testid="otp-code">${message.code}</span>`;
+            } else {
+              item.innerHTML = `<strong>${message.kind || "message"}</strong><br><span class="mono">${(message.text || "").slice(0, 200)}</span>`;
+            }
+            list.appendChild(item);
+          }
+          status.textContent = `${messages.length} delivery(ies) in this mailbox.`;
+          return true;
+        } catch (error) {
+          status.textContent = `Inbox error: ${error.message}`;
+          return false;
+        }
+      }
+
+      poll().then((found) => {
+        if (!found) {
+          const timer = setInterval(async () => {
+            if (await poll()) clearInterval(timer);
+          }, 700);
+          setTimeout(() => clearInterval(timer), 20000);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

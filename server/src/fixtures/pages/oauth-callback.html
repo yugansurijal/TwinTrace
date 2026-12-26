@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTrace controlled fixture — OAuth callback</title>
+  <link rel="stylesheet" href="/fixture/assets/fixture.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <p class="eyebrow" data-variant-chip>CONTROLLED APP — OAUTH CALLBACK</p>
+      <h1>Completing sign-in</h1>
+      <p class="status" role="status" id="status">Validating the authorization response…</p>
+      <div class="identity-result" id="result" hidden></div>
+      <p class="note">
+        State validation and PKCE verification happen before any identity is accepted.
+        All provider endpoints are local simulations.
+      </p>
+    </section>
+  </main>
+  <script src="/fixture/assets/twintrace-fixture.js"></script>
+  <script>
+    (function () {
+      const status = document.getElementById("status");
+      const result = document.getElementById("result");
+
+      function fail(message) {
+        TTFixture.setStatus(status, message, "error");
+      }
+
+      async function run() {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        const state = params.get("state");
+        const expectedState = sessionStorage.getItem("tt-oauth-state");
+        const verifier = sessionStorage.getItem("tt-oauth-verifier");
+
+        if (!code) return fail("No authorization code present.");
+        if (!state || state !== expectedState) {
+          return fail("State validation failed: the returned state does not match the request. Sign-in aborted.");
+        }
+        if (!verifier) {
+          return fail("PKCE verifier missing: cannot exchange the authorization code.");
+        }
+
+        TTFixture.setStatus(status, "Exchanging the authorization code (PKCE)…");
+        const tokenResponse = await fetch("https://accounts.oauth-sim.test/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: `${window.location.origin}/fixture/oauth/callback`,
+            client_id: "twintrace-fixture-app",
+            code_verifier: verifier
+          })
+        });
+        const token = await tokenResponse.json();
+        if (!tokenResponse.ok || !token.access_token) {
+          return fail(`Token exchange failed: ${token.error_description || token.error || tokenResponse.status}`);
+        }
+
+        TTFixture.setStatus(status, "Reading the simulated identity…");
+        const claims = JSON.parse(
+          new TextDecoder().decode(
+            TTFixture.b64urlToBytes(token.id_token.split(".")[1])
+          )
+        );
+
+        const userinfoResponse = await fetch("https://accounts.oauth-sim.test/userinfo", {
+          headers: { Authorization: `Bearer ${token.access_token}` }
+        });
+        const userinfo = await userinfoResponse.json().catch(() => ({}));
+
+        sessionStorage.removeItem("tt-oauth-state");
+        sessionStorage.removeItem("tt-oauth-verifier");
+
+        // Variant beacons run before the completion marker so the runner
+        // captures them inside this run's evidence window.
+        await TTFixture.maybeBeacon(claims.email);
+
+        result.hidden = false;
+        result.textContent = `Signed in as ${claims.email} (${claims.name || userinfo.name || "simulated user"}).`;
+        TTFixture.setStatus(
+          status,
+          `Signed in as ${claims.email}. Authorization-code flow with state + PKCE completed.`,
+          "ok"
+        );
+      }
+
+      run().catch((error) => fail(`Sign-in failed: ${error.message}`));
+    })();
+  </script>
+</body>
+</html>

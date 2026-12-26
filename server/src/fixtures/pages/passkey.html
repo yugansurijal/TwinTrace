@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTrace controlled fixture — passkey</title>
+  <link rel="stylesheet" href="/fixture/assets/fixture.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <p class="eyebrow" data-variant-chip>CONTROLLED APP — PASSKEY / WEBAUTHN</p>
+      <h1>Use a passkey</h1>
+      <p class="intro">
+        Register a passkey for a synthetic username and then sign in with it. The browser
+        talks to a Chromium virtual authenticator provided by the test runner; private keys
+        never leave the authenticator and are never exported.
+      </p>
+
+      <form id="register-form">
+        <label class="field">
+          <span>Username</span>
+          <input id="username" name="username" placeholder="alex.taylor" autocomplete="off" required />
+        </label>
+        <button type="submit" id="register">Register passkey</button>
+      </form>
+
+      <form id="auth-form" hidden>
+        <button type="submit" id="signin">Sign in with passkey</button>
+      </form>
+
+      <p class="status" role="status" id="status">Register a passkey first.</p>
+      <div class="allow-list">
+        <strong>Approved destinations</strong>
+        <span class="approved">This app's own loopback API only</span>
+        <span class="unapproved">analytics.test · ads.test (not approved)</span>
+      </div>
+      <p class="note">
+        WebAuthn ceremonies run entirely in this browser context. TwinTrace captures the
+        application requests around them, never authenticator private keys.
+      </p>
+    </section>
+  </main>
+  <script src="/fixture/assets/twintrace-fixture.js"></script>
+  <script>
+    (function () {
+      const status = document.getElementById("status");
+      const registerForm = document.getElementById("register-form");
+      const authForm = document.getElementById("auth-form");
+
+      registerForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const username = document.getElementById("username").value.trim();
+        if (!username) return;
+        TTFixture.setStatus(status, "Requesting registration options…");
+        const optionsResponse = await TTFixture.postJson("/fixture/api/passkey/register/options", { username });
+        if (!optionsResponse.ok) {
+          TTFixture.setStatus(status, optionsResponse.data.error || "Options request failed.", "error");
+          return;
+        }
+        const publicKey = {
+          challenge: TTFixture.b64urlToBytes(optionsResponse.data.publicKey.challenge),
+          rp: optionsResponse.data.publicKey.rp,
+          user: {
+            id: TTFixture.b64urlToBytes(optionsResponse.data.publicKey.user.id),
+            name: optionsResponse.data.publicKey.user.name,
+            displayName: optionsResponse.data.publicKey.user.displayName
+          },
+          pubKeyCredParams: optionsResponse.data.publicKey.pubKeyCredParams,
+          timeout: optionsResponse.data.publicKey.timeout,
+          attestation: optionsResponse.data.publicKey.attestation
+        };
+        TTFixture.setStatus(status, "Creating the credential (virtual authenticator)…");
+        const credential = await navigator.credentials.create({ publicKey });
+        const verify = await TTFixture.postJson("/fixture/api/passkey/register/verify", {
+          username,
+          credential: {
+            id: credential.id,
+            rawId: TTFixture.bytesToB64url(new Uint8Array(credential.rawId)),
+            type: credential.type,
+            response: {
+              clientDataJSON: TTFixture.bytesToB64url(new Uint8Array(credential.response.clientDataJSON)),
+              attestationObject: TTFixture.bytesToB64url(new Uint8Array(credential.response.attestationObject))
+            }
+          }
+        });
+        if (!verify.ok) {
+          TTFixture.setStatus(status, verify.data.error || "Registration verification failed.", "error");
+          return;
+        }
+        registerForm.hidden = true;
+        authForm.hidden = false;
+        TTFixture.setStatus(status, `Passkey registered for ${username}.`, "ok");
+      });
+
+      authForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const username = document.getElementById("username").value.trim();
+        TTFixture.setStatus(status, "Requesting authentication options…");
+        const optionsResponse = await TTFixture.postJson("/fixture/api/passkey/auth/options", { username });
+        if (!optionsResponse.ok) {
+          TTFixture.setStatus(status, optionsResponse.data.error || "Options request failed.", "error");
+          return;
+        }
+        const publicKey = {
+          challenge: TTFixture.b64urlToBytes(optionsResponse.data.publicKey.challenge),
+          rpId: optionsResponse.data.publicKey.rpId,
+          allowCredentials: optionsResponse.data.publicKey.allowCredentials.map((cred) => ({
+            type: cred.type,
+            id: TTFixture.b64urlToBytes(cred.id)
+          })),
+          userVerification: optionsResponse.data.publicKey.userVerification,
+          timeout: optionsResponse.data.publicKey.timeout
+        };
+        TTFixture.setStatus(status, "Requesting the assertion (virtual authenticator)…");
+        const assertion = await navigator.credentials.get({ publicKey });
+        const verify = await TTFixture.postJson("/fixture/api/passkey/auth/verify", {
+          username,
+          credential: {
+            id: assertion.id,
+            rawId: TTFixture.bytesToB64url(new Uint8Array(assertion.rawId)),
+            type: assertion.type,
+            response: {
+              clientDataJSON: TTFixture.bytesToB64url(new Uint8Array(assertion.response.clientDataJSON)),
+              authenticatorData: TTFixture.bytesToB64url(new Uint8Array(assertion.response.authenticatorData)),
+              signature: TTFixture.bytesToB64url(new Uint8Array(assertion.response.signature))
+            }
+          }
+        });
+        if (!verify.ok) {
+          TTFixture.setStatus(status, verify.data.error || "Authentication verification failed.", "error");
+          return;
+        }
+        await TTFixture.maybeBeacon(username);
+        TTFixture.setStatus(status, `Signed in with passkey for ${username}.`, "ok");
+      });
+    })();
+  </script>
+</body>
+</html>

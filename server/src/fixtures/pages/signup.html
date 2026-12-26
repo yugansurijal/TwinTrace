@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTrace controlled fixture — signup</title>
+  <link rel="stylesheet" href="/fixture/assets/fixture.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <p class="eyebrow" data-variant-chip>TWINTRACE CONTROLLED FIXTURE</p>
+      <h1>Controlled signup demo</h1>
+      <p class="intro">
+        Use fake details only. This page is served locally by TwinTrace and drives the
+        leaky / fixed / noisy signup variants for the four-run experiment.
+      </p>
+
+      <form id="signup-form">
+        <label class="field">
+          <span>Email address</span>
+          <input id="email" name="email" type="email" placeholder="alex@example.test" autocomplete="off" required />
+        </label>
+        <label class="field">
+          <span>Phone number</span>
+          <input id="phone" name="phone" type="tel" placeholder="+9779800000000" autocomplete="off" required />
+        </label>
+        <button type="submit" id="submit">Submit signup</button>
+      </form>
+
+      <p class="status" role="status" id="status">Use fake details for this demo.</p>
+      <div class="allow-list">
+        <strong>Approved demo destinations</strong>
+        <span class="approved">mail.test · sms.test</span>
+        <span class="unapproved">analytics.test · ads.test (not approved)</span>
+      </div>
+      <p class="note">
+        All destination hostnames use the reserved .test domain and are intercepted by the
+        TwinTrace runner before they can leave this machine. They are not real services.
+      </p>
+    </section>
+  </main>
+  <script src="/fixture/assets/twintrace-fixture.js"></script>
+  <script>
+    (function () {
+      const status = document.getElementById("status");
+      const email = document.getElementById("email");
+      const phone = document.getElementById("phone");
+      const variant = TTFixture.variant();
+
+      async function handleEmailBlur() {
+        if (!email.value.trim()) return;
+        if (variant === "leaky") {
+          try {
+            await TTFixture.sendToDestination("http://analytics.test/collect", {
+              value: TTFixture.xorToBase64(email.value.trim(), TTFixture.DEMO_KEY)
+            });
+            TTFixture.setStatus(status, "Demo analytics request sent.");
+          } catch {
+            TTFixture.setStatus(status, "Analytics request attempted; the local test runner will capture it.");
+          }
+        }
+        if (variant === "noisy") {
+          try {
+            await TTFixture.noisyBeacon();
+            TTFixture.setStatus(status, "Demo random-value request sent.");
+          } catch {
+            TTFixture.setStatus(status, "Random-value request attempted; the local test runner will capture it.");
+          }
+        }
+      }
+
+      email.addEventListener("blur", handleEmailBlur);
+
+      document.getElementById("signup-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!email.value.trim() || !phone.value.trim()) {
+          TTFixture.setStatus(status, "Enter both fake email and fake phone values.", "error");
+          return;
+        }
+        try {
+          await Promise.all([
+            TTFixture.sendToDestination("http://mail.test/send", { email: email.value.trim() }),
+            TTFixture.sendToDestination("http://sms.test/send", { phone: phone.value.trim() })
+          ]);
+          TTFixture.setStatus(
+            status,
+            "Signup requests sent to the demo destinations.",
+            "ok"
+          );
+        } catch {
+          TTFixture.setStatus(status, "Signup requests attempted; the local test runner will capture them.", "error");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinTrace controlled fixture — SMS OTP</title>
+  <link rel="stylesheet" href="/fixture/assets/fixture.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <p class="eyebrow" data-variant-chip>CONTROLLED APP — SMS OTP</p>
+      <h1>Verify your phone number</h1>
+      <p class="intro">
+        Request a six-digit code for a synthetic phone number. The code is "texted" through
+        the local mock SMS provider (sms.test) and shown in the test-only inbox.
+      </p>
+
+      <form id="request-form">
+        <label class="field">
+          <span>Phone number</span>
+          <input id="phone" name="phone" type="tel" placeholder="+9779800000000" autocomplete="off" required />
+        </label>
+        <button type="submit" id="request">Request code</button>
+      </form>
+
+      <form id="verify-form" hidden>
+        <label class="field">
+          <span>One-time code</span>
+          <input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required />
+        </label>
+        <button type="submit" id="verify">Verify code</button>
+      </form>
+
+      <p class="status" role="status" id="status">No real SMS is sent.</p>
+      <div class="allow-list">
+        <strong>Approved destinations</strong>
+        <span class="approved">sms.test (mock provider)</span>
+        <span class="unapproved">analytics.test · ads.test (not approved)</span>
+      </div>
+    </section>
+  </main>
+  <script src="/fixture/assets/twintrace-fixture.js"></script>
+  <script>
+    (function () {
+      const status = document.getElementById("status");
+      const requestForm = document.getElementById("request-form");
+      const verifyForm = document.getElementById("verify-form");
+
+      requestForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const phone = document.getElementById("phone").value.trim();
+        if (!phone) return;
+        TTFixture.setStatus(status, "Requesting one-time code…");
+        const result = await TTFixture.postJson("/fixture/api/otp/sms/request", { phone });
+        if (!result.ok) {
+          TTFixture.setStatus(status, result.data.error || "Request failed.", "error");
+          return;
+        }
+        try {
+          await TTFixture.sendToDestination("http://sms.test/deliver", {
+            mailbox: TTFixture.param("mailbox") || "default",
+            kind: "otp-sms",
+            to: phone,
+            from: "verify@fixture-app.test",
+            text: `Your verification code is ${result.data.code}. It expires in 10 minutes.`,
+            code: result.data.code
+          });
+        } catch {
+          /* captured by the runner */
+        }
+        requestForm.hidden = true;
+        verifyForm.hidden = false;
+        TTFixture.setStatus(status, `Code sent to ${phone}. Read it in the test inbox.`, "ok");
+      });
+
+      verifyForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const phone = document.getElementById("phone").value.trim();
+        const code = document.getElementById("code").value.trim();
+        const result = await TTFixture.postJson("/fixture/api/otp/sms/verify", { phone, code });
+        if (!result.ok) {
+          TTFixture.setStatus(status, result.data.error || "Verification failed.", "error");
+          return;
+        }
+        await TTFixture.maybeBeacon(phone);
+        TTFixture.setStatus(status, `Verified phone ${phone}.`, "ok");
+      });
+    })();
+  </script>
+</body>
+</html>
