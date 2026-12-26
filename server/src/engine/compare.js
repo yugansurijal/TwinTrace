@@ -41,7 +41,7 @@ const FIELD_NAME_TOKENS = {
   ATTRIBUTES: ["scope", "attributes", "claims", "department"]
 };
 
-function xorBase64(value, key = DEMO_KEY) {
+export function xorBase64(value, key = DEMO_KEY) {
   const input = Buffer.from(String(value), "utf8");
   const secret = Buffer.from(String(key), "utf8");
   const output = Buffer.alloc(input.length);
@@ -148,6 +148,7 @@ export function observationsFor(run) {
 }
 
 function sameValue(left, right) {
+  if (left === MISSING && right === MISSING) return true;
   if (left === MISSING || right === MISSING) return false;
   return JSON.stringify(left) === JSON.stringify(right);
 }
@@ -157,15 +158,13 @@ function observationValue(observations, key) {
   return observation ? observation.value : MISSING;
 }
 
-function observationMeta(observations, key) {
-  return (
-    observations.get(key) || {
-      destination: "unknown",
-      path: "/",
-      method: "GET",
-      field: key.split("|").pop()
-    }
-  );
+function defaultMeta(key) {
+  return {
+    destination: "unknown",
+    path: "/",
+    method: "GET",
+    field: key.split("|").pop()
+  };
 }
 
 /**
@@ -360,7 +359,7 @@ export function evaluateRuns({ scenario, runs, fixtureOrigin }) {
     const a1 = observationValue(maps.A1, key);
     const a2 = observationValue(maps.A2, key);
     if (sameValue(a1, a2)) continue;
-    const meta = observationMeta(maps.A1, key) ?? observationMeta(maps.A2, key);
+    const meta = maps.A1.get(key) ?? maps.A2.get(key) ?? defaultMeta(key);
     if (classifyAsProtocolRandomness(meta, a1, a2, scenario, fixtureOrigin)) {
       findings.push(
         makeFinding(meta, { a1, other: a2 }, "PROTOCOL_RANDOMNESS", {
@@ -405,9 +404,13 @@ export function evaluateRuns({ scenario, runs, fixtureOrigin }) {
       const a1 = observationValue(maps.A1, key);
       const other = observationValue(maps[name], key);
       if (sameValue(a1, other)) continue;
-      const meta = observationMeta(maps[name], key) ?? observationMeta(maps.A1, key);
+      const meta = maps[name].get(key) ?? maps.A1.get(key) ?? defaultMeta(key);
 
-      const correlation = correlate(meta.field, { old: a1, new: other }, changedInputs);
+      const correlation = correlate(
+        meta.field,
+        { old: a1 === MISSING ? null : a1, new: other === MISSING ? null : other },
+        changedInputs
+      );
       if (correlation) {
         const approved = isApprovedDependency(
           correlation.inputLabel,

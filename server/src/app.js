@@ -166,14 +166,17 @@ export async function startServer(overrides = {}) {
   const context = { config, repos, rateLimiter, queue, fixtureRouter };
   const app = createApp(context);
 
-  const server = app.listen(config.port, config.host, () => {
-    log(config, "info", `TwinTrace API listening at http://${config.host}:${config.port}`);
-    log(config, "info", `Controlled fixtures at ${config.fixtureOrigin}/fixture`);
-    log(config, "info", `Database at ${config.dbPath} (${applied} migration(s) applied this boot)`);
-    if (!overrides.SESSION_SECRET && !process.env.SESSION_SECRET) {
-      log(config, "warn", "SESSION_SECRET not set - using an ephemeral secret; sessions reset on restart.");
-    }
+  const server = app.listen(config.port, config.host);
+  await new Promise((resolve, reject) => {
+    server.once("listening", resolve);
+    server.once("error", reject);
   });
+
+  // Tests bind to port 0; use the actual assigned port everywhere.
+  config.port = server.address().port;
+  config.fixtureOrigin = `http://${fixtureHost}:${config.port}`;
+
+  log(config, "info", `TwinTrace API listening at http://${config.host}:${config.port}`);
 
   return {
     app,
