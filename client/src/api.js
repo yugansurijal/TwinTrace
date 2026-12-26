@@ -1,4 +1,4 @@
-const BASE = "/api";
+const BASE = import.meta.env.VITE_API_URL || "/api";
 
 export class ApiError extends Error {
   constructor(message, status, field) {
@@ -11,7 +11,7 @@ export class ApiError extends Error {
 async function request(path, { method = "GET", body } = {}) {
   const response = await fetch(`${BASE}${path}`, {
     method,
-    credentials: "same-origin",
+    credentials: BASE.startsWith("http") ? "include" : "same-origin",
     headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
     body: body !== undefined ? JSON.stringify(body) : undefined
   });
@@ -20,6 +20,11 @@ async function request(path, { method = "GET", body } = {}) {
   const contentType = response.headers.get("content-type") ?? "";
   if (contentType.includes("application/json")) {
     data = await response.json().catch(() => null);
+  } else if (response.ok) {
+    throw new ApiError(
+      "Backend API is unavailable on static hosting. Run TwinTrace locally with `npm start` and open http://127.0.0.1:4000.",
+      503
+    );
   }
 
   if (!response.ok) {

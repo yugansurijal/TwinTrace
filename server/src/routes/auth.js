@@ -17,20 +17,24 @@ export function createAuthRoutes({ config, repos, rateLimiter, auth }) {
   const router = Router();
   const ttlMs = config.sessionTtlDays * 24 * 60 * 60 * 1000;
 
-  function setSession(res, token) {
+  function isHttps(req) {
+    return Boolean(req.secure || req.headers["x-forwarded-proto"] === "https");
+  }
+
+  function setSession(req, res, token) {
     res.setHeader(
       "Set-Cookie",
       serializeSessionCookie(config.cookieName, token, {
         maxAgeSeconds: Math.floor(ttlMs / 1000),
-        secure: config.production
+        secure: config.production && isHttps(req)
       })
     );
   }
 
-  function clearSession(res) {
+  function clearSession(req, res) {
     res.setHeader(
       "Set-Cookie",
-      clearSessionCookie(config.cookieName, { secure: config.production })
+      clearSessionCookie(config.cookieName, { secure: config.production && isHttps(req) })
     );
   }
 
@@ -65,7 +69,7 @@ export function createAuthRoutes({ config, repos, rateLimiter, auth }) {
         ip: clientIp(req),
         ttlMs
       });
-      setSession(res, token);
+      setSession(req, res, token);
       res.status(201).json({ user: repos.users.publicFields(user) });
     })
   );
@@ -105,7 +109,7 @@ export function createAuthRoutes({ config, repos, rateLimiter, auth }) {
         ip,
         ttlMs
       });
-      setSession(res, token);
+      setSession(req, res, token);
       res.json({ user: repos.users.publicFields(user) });
     })
   );
@@ -116,7 +120,7 @@ export function createAuthRoutes({ config, repos, rateLimiter, auth }) {
     if (token) {
       repos.sessions.destroy(hashSessionToken(token));
     }
-    clearSession(res);
+    clearSession(req, res);
     res.json({ ok: true });
   });
 
@@ -145,7 +149,7 @@ export function createAuthRoutes({ config, repos, rateLimiter, auth }) {
 
   router.post("/logout-all", auth.requireAuth, (req, res) => {
     repos.sessions.destroyAllForUser(req.user.id);
-    clearSession(res);
+    clearSession(req, res);
     res.json({ ok: true });
   });
 

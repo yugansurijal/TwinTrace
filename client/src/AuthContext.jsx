@@ -26,12 +26,14 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (payload) => {
     const data = await api.login(payload);
+    if (!data?.user) throw new Error("Unexpected login response from server.");
     setUser(data.user);
     return data.user;
   }, []);
 
   const register = useCallback(async (payload) => {
     const data = await api.register(payload);
+    if (!data?.user) throw new Error("Unexpected registration response from server.");
     setUser(data.user);
     return data.user;
   }, []);
