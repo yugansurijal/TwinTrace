@@ -51,13 +51,13 @@ export default function Settings() {
       </div>
 
       <div className="grid grid-2">
-        <div className="card">
+        <div className="card" data-tour="settings-account">
           <h2>Account</h2>
           <div className="kv-grid">
             <span className="k">Email</span>
             <span className="v">{user?.email}</span>
             <span className="k">Display name</span>
-            <span className="v">{user?.displayName ?? "—"}</span>
+            <span className="v">{user?.displayName ?? "None"}</span>
             <span className="k">Member since</span>
             <span className="v">{formatDateTime(user?.createdAt)}</span>
           </div>
@@ -71,7 +71,7 @@ export default function Settings() {
         </div>
 
         <div>
-          <div className="card">
+          <div className="card" data-tour="settings-account">
             <h2>Change password</h2>
             <ErrorBanner message={error} />
             {success && <div className="form-success">{success}</div>}

@@ -34,7 +34,7 @@ export default function Landing() {
         <p className="section-lead">
           Instead of reading source code and hoping, TwinTrace changes one synthetic input at a
           time and watches the network. If a request changes when the email changes, that request
-          depends on the email - wherever it goes.
+          depends on the email, wherever it goes.
         </p>
         <div className="grid grid-4">
           <div className="feature-card">
@@ -60,7 +60,7 @@ export default function Landing() {
         <h2>Every verdict is backed by captured requests</h2>
         <p className="section-lead">
           TwinTrace never guesses. Every finding links to the exact request, field and run that
-          produced it - and expected protocol randomness (OAuth codes, tokens, challenges) is
+          produced it, and expected protocol randomness (OAuth codes, tokens, challenges) is
           reported as such, never as a violation.
         </p>
         <div className="grid grid-3">
@@ -83,7 +83,7 @@ export default function Landing() {
         <h2>An Authentication Lab for every sign-in mechanism</h2>
         <p className="section-lead">
           Password forms, OAuth 2.0 with PKCE against a simulated provider, magic links, email
-          and SMS OTP, passkeys with a virtual authenticator, and enterprise SSO - each one is a
+          and SMS OTP, passkeys with a virtual authenticator, and enterprise SSO, each one is a
           controlled laboratory experiment with its own flow diagram, synthetic inputs and
           limitations.
         </p>
@@ -91,7 +91,7 @@ export default function Landing() {
           <div className="feature-card">
             <h3>Simulated OAuth, honestly labeled</h3>
             <p>
-              The identity provider is a local simulation: <b>SIMULATED OAUTH PROVIDER — NOT
+              The identity provider is a local simulation: <b>SIMULATED OAUTH PROVIDER: NOT
               GOOGLE</b>. Real authorization-code flow, state validation and PKCE; zero contact
               with real providers.
             </p>
@@ -122,7 +122,7 @@ export default function Landing() {
       </section>
 
       <footer className="landing-footer">
-        <span>TwinTrace — because what happens to your data should never be a secret.</span>
+        <span>TwinTrace: because what happens to your data should never be a secret.</span>
         <span>Defensive security and privacy education use only.</span>
       </footer>
     </div>

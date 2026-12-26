@@ -5,9 +5,9 @@ import { FlowDiagram } from "../components/FlowDiagram.jsx";
 import { Spinner, ErrorBanner, WarnBanner, InfoBanner } from "../components/ui.jsx";
 
 const VARIANT_NOTES = {
-  leaky: "Leaky — encoded key input is beaconed to analytics.test.",
-  fixed: "Fixed — approved destinations only.",
-  noisy: "Noisy — a fresh random value is sent to ads.test every run."
+  leaky: "Leaky: encoded key input is beaconed to analytics.test.",
+  fixed: "Fixed: approved destinations only.",
+  noisy: "Noisy: a fresh random value is sent to ads.test every run."
 };
 
 export default function LabScenarioDetail() {

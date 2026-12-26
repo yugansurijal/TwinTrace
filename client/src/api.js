@@ -381,7 +381,7 @@ export const SCENARIO_LABELS = {
 };
 
 export function formatDateTime(ts) {
-  if (!ts) return "—";
+  if (!ts) return "Not available";
   const date = new Date(ts);
   return date.toLocaleString(undefined, {
     year: "numeric",

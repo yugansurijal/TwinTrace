@@ -38,12 +38,12 @@ export default function AuthLab() {
       </div>
 
       <WarnBanner>
-        Every provider in this lab is a local simulation. There is <b>SIMULATED OAUTH PROVIDER —
+        Every provider in this lab is a local simulation. There is <b>SIMULATED OAUTH PROVIDER None
         NOT GOOGLE</b>, a simulated corporate IdP, and a test-only inbox instead of real email or
         SMS delivery. No real credentials, tokens or messages are ever requested or sent.
       </WarnBanner>
 
-      <div className="card" style={{ marginBottom: 24 }}>
+      <div className="card" style={{ marginBottom: 24 }} data-tour="permission-inspector">
         <div className="inline-actions" style={{ justifyContent: "space-between", marginBottom: 8 }}>
           <div>
             <h2 style={{ margin: 0 }}>Permission Inspector</h2>
@@ -131,7 +131,7 @@ export default function AuthLab() {
         )}
       </div>
 
-      <div className="grid grid-2">
+      <div className="grid grid-2" data-tour="lab-scenarios">
         {scenarios.map((scenario) => (
           <div className="card" key={scenario.id}>
             <div className="inline-actions" style={{ justifyContent: "space-between", marginBottom: 8 }}>

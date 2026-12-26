@@ -1,5 +1,6 @@
 import { NavLink, Link, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
+import OnboardingLauncher from "./onboarding/OnboardingLauncher.jsx";
 
 const NAV_ICONS = {
   dashboard: "M3 12h7V3H3v9zm0 9h7v-6H3v6zm11 0h7V10h-7v11zm0-18v5h7V3h-7z",
@@ -43,7 +44,7 @@ export default function AppShell() {
         <Link to="/app" className="sidebar-brand" style={{ textDecoration: "none" }}>
           <img src="/twintrace-logo.png" alt="TwinTrace" style={{ width: "auto", height: 36, borderRadius: 0 }} />
         </Link>
-        <nav className="nav">
+        <nav className="nav" data-tour="sidebar-nav">
           <div className="nav-section">Workspace</div>
           <NavLink to="/app" end className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
             <NavIcon path={NAV_ICONS.dashboard} /> Dashboard
@@ -78,6 +79,7 @@ export default function AppShell() {
             <strong>{crumb}</strong>
           </div>
           <div className="topbar-actions">
+            <OnboardingLauncher />
             <span className="user-chip">
               <span className="avatar">{(user?.displayName || user?.email || "?").slice(0, 1).toUpperCase()}</span>
               <span>{user?.email}</span>

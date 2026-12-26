@@ -50,7 +50,7 @@ export default function History() {
         </div>
       </div>
 
-      <div className="card card-tight" style={{ marginBottom: 18 }}>
+      <div className="card card-tight" style={{ marginBottom: 18 }} data-tour="history-list">
         <div className="inline-actions">
           <div className="field" style={{ marginBottom: 0, minWidth: 200 }}>
             <label htmlFor="f-project">Project</label>

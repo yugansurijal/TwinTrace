@@ -14,7 +14,7 @@ export function StatusBadge({ result, status }) {
   if (result === "CANNOT DECIDE") {
     return <span className="badge badge-inconclusive">CANNOT DECIDE</span>;
   }
-  return <span className="badge badge-neutral">{result ?? "—"}</span>;
+  return <span className="badge badge-neutral">{result ?? "Pending"}</span>;
 }
 
 export function Spinner({ label = "Loading…" }) {
@@ -29,12 +29,12 @@ export function Spinner({ label = "Loading…" }) {
 export function EmptyState({ title, children, action }) {
   return (
     <div className="empty-state">
-      <div className="icon">
-        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#3b5578" strokeWidth="1.4">
-          <rect x="3" y="4" width="18" height="14" rx="2" />
+      <div className="icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="13" rx="2" />
           <path d="M3 9h18" />
-          <path d="M9 18v3" />
-          <path d="M6 21h6" />
+          <path d="M12 17v4" />
+          <path d="M8 21h8" />
         </svg>
       </div>
       <h3>{title}</h3>

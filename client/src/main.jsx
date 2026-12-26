@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./AuthContext.jsx";
+import { OnboardingProvider } from "./components/onboarding/OnboardingProvider.jsx";
 import AppShell from "./components/AppShell.jsx";
 import { Spinner } from "./components/ui.jsx";
 
@@ -40,7 +41,8 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
+        <OnboardingProvider>
+          <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
           <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
@@ -65,7 +67,8 @@ function App() {
             <Route path="settings" element={<Settings />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          </Routes>
+        </OnboardingProvider>
       </BrowserRouter>
     </AuthProvider>
   );

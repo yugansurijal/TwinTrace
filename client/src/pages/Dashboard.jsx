@@ -43,7 +43,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid grid-4">
+      <div className="grid grid-4" data-tour="dashboard-stats">
         <div className="stat-card accent-cyan">
           <div className="label">Projects</div>
           <div className="value">{stats.projects}</div>
@@ -64,7 +64,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="card" style={{ marginTop: 18 }}>
+      <div className="card" style={{ marginTop: 18 }} data-tour="verdict-chart">
         <h2>Verdict distribution</h2>
         {hasExperiments ? (
           <DonutChart byResult={stats.byResult} />
@@ -73,13 +73,13 @@ export default function Dashboard() {
         )}
         {hasExperiments && stats.byResult["CANNOT DECIDE"] > 0 && (
           <p className="small muted" style={{ marginTop: 10 }}>
-            CANNOT DECIDE verdicts: {stats.byResult["CANNOT DECIDE"]} — inconclusive evidence is reported honestly instead of guessed.
+            CANNOT DECIDE verdicts: {stats.byResult["CANNOT DECIDE"]}: inconclusive evidence is reported honestly instead of guessed.
           </p>
         )}
       </div>
 
       <div className="grid grid-sidebar" style={{ marginTop: 18 }}>
-        <div className="card">
+        <div className="card" data-tour="recent-activity">
           <h2>Recent experiment activity</h2>
           {stats.recent.length === 0 ? (
             <EmptyState
@@ -144,7 +144,7 @@ export default function Dashboard() {
               />
             )}
           </div>
-          <div className="card" style={{ marginTop: 18 }}>
+          <div className="card" style={{ marginTop: 18 }} data-tour="verdict-chart">
             <h2>Authentication Lab</h2>
             <p className="small muted">
               Explore how password login, OAuth, magic links, OTP codes, passkeys and enterprise

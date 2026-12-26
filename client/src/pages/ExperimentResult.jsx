@@ -190,7 +190,7 @@ export default function ExperimentResult() {
       </div>
 
       <div className="card" style={{ marginTop: 18 }}>
-        <h2>Request timeline — run {run?.label}</h2>
+        <h2>Request timeline: run {run?.label}</h2>
         <div className="inline-actions" style={{ marginBottom: 12 }}>
           {experiment.runs.map((r) => (
             <button
@@ -230,7 +230,7 @@ export default function ExperimentResult() {
         <h2>Limitations and honest scope</h2>
         <ul className="small muted" style={{ paddingLeft: 20 }}>
           <li>This verdict applies only to the four runs captured in this experiment with these synthetic inputs.</li>
-          <li>All destinations are reserved <code>.test</code> hostnames fulfilled locally — nothing contacted a real external service.</li>
+          <li>All destinations are reserved <code>.test</code> hostnames fulfilled locally: nothing contacted a real external service.</li>
           <li>Representation matching (Base64, hex, XOR+Base64, SHA-256) is supplemental evidence, not proof of arbitrary encryption detection.</li>
           <li>Protocol randomness (codes, tokens, challenges) is expected behavior, not a privacy violation.</li>
           <li>A PASS never certifies an application as safe; it documents what these runs observed.</li>

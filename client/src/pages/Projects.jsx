@@ -49,11 +49,11 @@ export default function Projects() {
         <div>
           <h1>Projects</h1>
           <p className="lead">
-            A project groups related experiments - for example one project per application you
+            A project groups related experiments, for example one project per application you
             are auditing in the lab.
           </p>
         </div>
-        <button className="btn btn-primary" onClick={() => setShowForm((visible) => !visible)}>
+        <button className="btn btn-primary" data-tour="projects-create" onClick={() => setShowForm((visible) => !visible)}>
           {showForm ? "Cancel" : "Create project"}
         </button>
       </div>
@@ -94,19 +94,21 @@ export default function Projects() {
       )}
 
       {projects.length === 0 ? (
-        <EmptyState
-          title="No projects yet"
-          action={
-            <button className="btn btn-primary" onClick={() => setShowForm(true)}>
-              Create your first project
-            </button>
-          }
-        >
-          Projects hold your experiment history. Create one to start running controlled privacy
-          experiments.
-        </EmptyState>
+        <div data-tour="projects-list">
+          <EmptyState
+            title="No projects yet"
+            action={
+              <button className="btn btn-primary" onClick={() => setShowForm(true)}>
+                Create your first project
+              </button>
+            }
+          >
+            Projects hold your experiment history. Create one to start running controlled privacy
+            experiments.
+          </EmptyState>
+        </div>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" data-tour="projects-list">
           <table>
             <thead>
               <tr>
@@ -123,7 +125,7 @@ export default function Projects() {
                   <td>
                     <Link to={`/app/projects/${project.id}`}><strong>{project.name}</strong></Link>
                   </td>
-                  <td className="small muted wrap-anywhere">{project.description || "—"}</td>
+                  <td className="small muted wrap-anywhere">{project.description || "None"}</td>
                   <td>{project.experimentCount ?? 0}</td>
                   <td className="small muted">{formatDateTime(project.createdAt)}</td>
                   <td>

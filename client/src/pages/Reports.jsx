@@ -30,11 +30,13 @@ export default function Reports() {
       </div>
 
       {experiments.length === 0 ? (
-        <EmptyState title="No completed experiments to report">
-          Complete an experiment first - its JSON and PDF reports will appear here.
-        </EmptyState>
+        <div data-tour="reports-list">
+          <EmptyState title="No completed experiments to report">
+            Complete an experiment first, its JSON and PDF reports will appear here.
+          </EmptyState>
+        </div>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" data-tour="reports-list">
           <table>
             <thead>
               <tr>
