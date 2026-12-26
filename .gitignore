@@ -10,9 +10,4 @@ data/
 .DS_Store
 playwright-report/
 test-results/
-<<<<<<< HEAD
-# Runtime store for users, sessions and projects — never commit local accounts.
-server/data/
-=======
 tmp/
->>>>>>> 7c8502a8dfb67884cca04402c4c1db3edc68b3bd

@@ -24,6 +24,7 @@ React · Vite · Node.js · Express · SQLite · Playwright · Chromium
 
 ---
 
+
 ## Overview
 
 **TwinTrace is a standalone, controlled privacy-flow auditing platform.** It helps developers understand whether changing a particular input in an application changes the information sent to other destinations. It does this through controlled experiments and browser request observation rather than source-code inspection alone.
@@ -169,27 +170,7 @@ Technology stack:
 | Reports | Structured JSON + branded PDF via Chromium print |
 | Tests | Node.js built-in test runner (unit, integration, E2E) |
 
-<<<<<<< HEAD
-## Run locally
-
-Requirements: Node.js 20 or newer.
-
-```sh
-npm install
-npx playwright install chromium
-npm run dev
-```
-
-The web app serves two pages from one Vite project: the controlled signup
-fixture at `http://127.0.0.1:5173` and the TwinTrace workspace at
-`http://127.0.0.1:5173/app.html`. The API listens at `http://127.0.0.1:4000`.
-Run the backend tests with `npm test --workspace=server` and build the frontend
-with `npm run build --workspace=client`.
-
-## Applications
-=======
 ## Features
->>>>>>> 7c8502a8dfb67884cca04402c4c1db3edc68b3bd
 
 - User registration, login, logout, change password, logout-everywhere; scrypt hashing; HttpOnly + SameSite cookies (Secure in production); login rate limiting; input validation; server-side ownership enforcement on every query.
 - Professional dashboard with real statistics, verdict donut, scenario breakdown, recent activity and empty states (no fake numbers).
@@ -204,18 +185,12 @@ with `npm run build --workspace=client`.
 
 Requirements: **Node.js ≥ 22.5** (for the built-in `node:sqlite`) and network access once for `npm install`. Chromium is fetched by Playwright.
 
-<<<<<<< HEAD
-The workspace adds user accounts and project organisation, backed by the Express API (`server/workspace.js`). Experiments run on demand; results are not persisted as run history and there is no report export.
-
-## Roadmap
-=======
 ```bash
 git clone https://github.com/SuprimOjha/TwinTrace.git
 cd TwinTrace
 npm install            # installs all workspaces
 npx playwright install chromium   # downloads the matching Chromium build
 ```
->>>>>>> 7c8502a8dfb67884cca04402c4c1db3edc68b3bd
 
 ### Environment variables
 

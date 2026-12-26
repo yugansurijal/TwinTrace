@@ -1,13 +1,5 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-<<<<<<< HEAD
-import App from "./App.jsx";
-import "./styles/tokens.css";
-import "./styles/base.css";
-import "./styles/components.css";
-import "./styles/layout.css";
-import "./styles/screens.css";
-=======
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./AuthContext.jsx";
 import AppShell from "./components/AppShell.jsx";
@@ -78,7 +70,6 @@ function App() {
     </AuthProvider>
   );
 }
->>>>>>> 7c8502a8dfb67884cca04402c4c1db3edc68b3bd
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
