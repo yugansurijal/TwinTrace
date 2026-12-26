@@ -349,7 +349,6 @@ export async function runExperiment({ config, scenarioId, variant, experimentId,
   const runs = {};
   const orderedRuns = [];
 
-  setActiveServerFlowSink(sink);
   try {
     browser = await chromium.launch({ headless: true, args: LAUNCH_ARGS });
     const mailboxId = `${experimentId}`.replace(/[^a-z0-9-]/gi, "").slice(0, 40);
