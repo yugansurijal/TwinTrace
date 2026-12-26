@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import express from "express";
 import { signValue, verifySignedValue, base64Url, hmacSign, now } from "../lib/util.js";
+import { handleServerSignup } from "./serverFlow.js";
 
 /**
  * The controlled fixture application.
@@ -57,6 +58,21 @@ export function createFixtureRouter({ config }) {
   router.get("/health", (_req, res) => res.json({ ok: true, fixture: true }));
 
   router.use("/assets", express.static(ASSETS_DIR, { fallthrough: false }));
+
+  // ---- signup server-side sharing (instrumented test server) -------------
+  router.post("/api/signup/server-flow", async (req, res) => {
+    const { email, phone, variant } = req.body ?? {};
+    if (typeof email !== "string" || !email.trim() || typeof phone !== "string" || !phone.trim()) {
+      res.status(400).json({ ok: false, error: "Email and phone are required." });
+      return;
+    }
+    const result = await handleServerSignup({
+      email: email.trim(),
+      phone: phone.trim(),
+      variant: typeof variant === "string" ? variant : "fixed"
+    });
+    res.json(result);
+  });
 
   // ---- password (email + password) ----------------------------------------
   router.post("/api/password/signup", (req, res) => {

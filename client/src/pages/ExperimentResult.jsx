@@ -116,7 +116,10 @@ export default function ExperimentResult() {
             findings.map((finding, index) => (
               <div key={index} className="card-tight" style={{ border: "1px solid var(--border)", borderRadius: 12, marginBottom: 10, padding: 14 }}>
                 <div className="inline-actions" style={{ justifyContent: "space-between" }}>
-                  <strong>{KIND_LABELS[finding.kind] ?? finding.kind}</strong>
+                  <div className="inline-actions">
+                    <strong>{KIND_LABELS[finding.kind] ?? finding.kind}</strong>
+                    <span className="badge badge-neutral">{finding.flowType || "Browser flow"}</span>
+                  </div>
                   <span className={`badge ${finding.approved ? "badge-pass" : finding.kind === "unexplained_variation" ? "badge-inconclusive" : "badge-fail"}`}>
                     {finding.approved ? "approved" : finding.kind === "unexplained_variation" ? "unattributed" : "not approved"}
                   </span>
@@ -161,6 +164,7 @@ export default function ExperimentResult() {
             </div>
             <p className="small muted" style={{ marginTop: 8 }}>
               All <code>.test</code> requests were fulfilled locally by the runner and never left this machine.
+              Server-flow capture covers only our instrumented test server.
             </p>
           </div>
 

@@ -79,10 +79,15 @@
           return;
         }
         try {
-          await Promise.all([
-            TTFixture.sendToDestination("http://mail.test/send", { email: email.value.trim() }),
-            TTFixture.sendToDestination("http://sms.test/send", { phone: phone.value.trim() })
-          ]);
+          const serverRes = await TTFixture.postJson("/fixture/api/signup/server-flow", {
+            email: email.value.trim(),
+            phone: phone.value.trim(),
+            variant
+          });
+          if (!serverRes.ok) {
+            TTFixture.setStatus(status, serverRes.data.error || "Signup failed.", "error");
+            return;
+          }
           TTFixture.setStatus(
             status,
             "Signup requests sent to the demo destinations.",

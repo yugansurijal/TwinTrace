@@ -111,12 +111,15 @@ export function observationsFor(run) {
       }
     }
 
+    const flowType = request.flowType || "Browser flow";
+
     if (Object.keys(bodyFields).length === 0) {
       observations.set(`${requestKey}|$body`, {
         destination,
         path,
         method: request.method,
         field: "$body",
+        flowType,
         value: request.body ?? null
       });
     }
@@ -127,6 +130,7 @@ export function observationsFor(run) {
         path,
         method: request.method,
         field,
+        flowType,
         value
       });
     }
@@ -138,6 +142,7 @@ export function observationsFor(run) {
           path,
           method: request.method,
           field: `query.${name}`,
+          flowType,
           value
         });
       }
@@ -298,6 +303,7 @@ function makeFinding(meta, values, influence, extra = {}) {
     path: meta.path,
     method: meta.method,
     field: meta.field,
+    flowType: meta.flowType || "Browser flow",
     influence,
     approved: Boolean(extra.approved),
     kind: extra.kind,

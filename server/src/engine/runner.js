@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import { installNetworkControl, createCaptureSink } from "./capture.js";
 import { getScenario, isScenarioSupported } from "./scenarios.js";
 import { evaluateRuns } from "./compare.js";
+import { setActiveServerFlowSink } from "../fixtures/serverFlow.js";
 import { now } from "../lib/util.js";
 
 /**
@@ -232,6 +233,7 @@ async function executeRun(browser, { scenario, variant, plan, fixtureOrigin, con
     }
   });
 
+  setActiveServerFlowSink(sink);
   try {
     await withTimeout(
       (async () => {
@@ -273,6 +275,7 @@ async function executeRun(browser, { scenario, variant, plan, fixtureOrigin, con
       deliveries
     };
   } finally {
+    setActiveServerFlowSink(null);
     await context.close().catch(() => {});
   }
 }
@@ -296,6 +299,7 @@ export async function runExperiment({ config, scenarioId, variant, experimentId,
   const runs = {};
   const orderedRuns = [];
 
+  setActiveServerFlowSink(sink);
   try {
     browser = await chromium.launch({ headless: true, args: LAUNCH_ARGS });
     const mailboxId = `${experimentId}`.replace(/[^a-z0-9-]/gi, "").slice(0, 40);
