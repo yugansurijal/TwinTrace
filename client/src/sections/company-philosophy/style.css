@@ -1,0 +1,26 @@
+@font-face{font-family:'Scoutie Sans';src:url('https://assets.21st.dev/42nd/studio/49d56f6d8cbf6d235cef268908751dd84dc27796d99a9d4501a8f625a08f2d94/assets/scoutie-normal.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:'Scoutie Sans';src:url('https://assets.21st.dev/42nd/studio/49d56f6d8cbf6d235cef268908751dd84dc27796d99a9d4501a8f625a08f2d94/assets/scoutie-italic.woff2') format('woff2');font-style:italic;font-weight:200 800;font-display:swap}
+
+@scope (.company-philosophy-root) {
+  :scope { isolation: isolate; }
+*{box-sizing:border-box}
+:scope,:scope,#root{margin:0;min-height:100%;background:#faf8f7}
+:scope{font-family:'Scoutie Sans',Helvetica,Arial,sans-serif;color:#33302e;-webkit-font-smoothing:antialiased}
+.philosophy{padding:60px 0 59.0625px}
+.container{width:calc(100% - 160px);margin:0 auto}
+.philosophy-copy{max-width:755.758px;font-size:34.9552px;line-height:41.9462px;font-weight:300}
+h2{display:inline;font:inherit;font-weight:700;margin:0}
+h2::after{content:' '}
+p{margin:41.9462px 0 9.837px}
+h2+p{display:inline;margin-top:0}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;transition:color .3s}
+a:hover,a:focus-visible{color:#0043d2}
+@media(min-width:1600px){.container{max-width:1440px}.philosophy-copy{max-width:850px;font-size:39.35px;line-height:1.2}}
+@media(max-width:1000px){.container{width:calc(100% - 80px)}.philosophy-copy{max-width:755.758px;font-size:30px;line-height:1.2}p{margin-top:36px}}
+@media(max-width:600px){.container{width:calc(100% - 40px)}.philosophy{padding:40px 0}.philosophy-copy{font-size:25px;line-height:1.2}p{margin-top:30px}}
+.philosophy-copy{letter-spacing:-.699104px}
+@media(min-width:1001px) and (max-width:1599px){.philosophy-copy{line-height:41.9375px}p{margin-top:41.9375px}}
+.philosophy-copy p:last-child{margin-bottom:0}
+@media(max-width:1439px){.container{width:calc(100% - (3.918vw + 33.312px))}.philosophy-copy{max-width:calc(14.105vw + 552.5px);font-size:calc(.653vw + 25.552px);line-height:1.2;letter-spacing:normal}p{margin-top:1.2em}.philosophy{padding-top:clamp(36px,4.167vw,60px);padding-bottom:clamp(36px,4.167vw,60px)}}
+@media(max-width:600px){.philosophy-copy{max-width:100%;font-size:calc(1.633vw + 13.674px)}}
+}

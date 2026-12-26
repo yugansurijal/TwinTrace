@@ -1,0 +1,29 @@
+@font-face {
+  font-family: 'Scoutie Sans';
+  src: url('https://assets.21st.dev/42nd/studio/4a8d0e35ba810f89465ce40ec167f93af57709b781a2f52c5c393747e5bc2bac/assets/scoutie-sans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@scope (.four-product-introduction-root) {
+  :scope { isolation: isolate; }
+:scope {
+  --unit: clamp(.5rem, calc(.653vw + .347rem), 1rem);
+  --heading-size: clamp(1.75rem, calc(.653vw + 1.597rem), 2.25rem);
+}
+* { box-sizing: border-box; }
+:scope { margin: 0; background: #faf8f7; color: #33302e; font-family: 'Scoutie Sans', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+.product-introduction { padding-top: calc(var(--unit) * 4 - .477px); padding-bottom: calc(var(--unit) * 8); }
+.container { width: min(calc(100% - var(--unit) * 6), 1280px); margin: 0 auto; }
+.introduction-copy { font-size: var(--heading-size); line-height: 1.2; max-width: 36ch; }
+h2 { display: inline; margin: 0; font-size: inherit; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+a { color: #0064f0; text-decoration: none; transition: color .3s; }
+a:hover, a:focus { color: #0043d2; }
+a:focus-visible { outline: none; border-radius: 10px; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #4176fa, 0 0 0 5px #d1e8ff; }
+@media (max-width: 767px) { :scope { --heading-size: clamp(1.25rem, calc(.327vw + 1.173rem), 1.5rem); } }
+@media (min-width: 1600px) {
+  :scope { --unit: clamp(1rem, calc(.208vw + .792rem), 1.125rem); --heading-size: clamp(2.25rem, calc(.469vw + 1.781rem), 2.53125rem); }
+  .container { width: clamp(80rem, calc(16.667vw + 63.333rem), 90rem); }
+}
+}
