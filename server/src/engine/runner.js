@@ -233,6 +233,41 @@ async function executeRun(browser, { scenario, variant, plan, fixtureOrigin, con
     }
   });
 
+  let rateLimited = false;
+  page.on("response", (response) => {
+    if (response.status() === 429) {
+      rateLimited = true;
+      sink.push({
+        url: response.url(),
+        destination: (() => {
+          try {
+            return new URL(response.url()).hostname;
+          } catch {
+            return "unknown";
+          }
+        })(),
+        path: (() => {
+          try {
+            return new URL(response.url()).pathname;
+          } catch {
+            return "/";
+          }
+        })(),
+        query: {},
+        method: response.request().method(),
+        resourceType: response.request().resourceType(),
+        headers: {},
+        body: null,
+        status: 429,
+        rateLimited: true,
+        blocked: false,
+        fulfilledLocally: false,
+        outcome: "rate_limited",
+        ts: Date.now()
+      });
+    }
+  });
+
   setActiveServerFlowSink(sink);
   try {
     await withTimeout(
@@ -249,6 +284,21 @@ async function executeRun(browser, { scenario, variant, plan, fixtureOrigin, con
       config.runTimeoutMs,
       `Run ${plan.label} exceeded ${config.runTimeoutMs}ms and was aborted.`
     );
+
+    if (rateLimited) {
+      return {
+        runId: `${experimentId}-${plan.label}`,
+        label: plan.label,
+        inputs: plan.inputs,
+        startUrl,
+        status: "rate_limited",
+        error: "HTTP 429 rate limit received; stopping experiment.",
+        startedAt,
+        finishedAt: now(),
+        requests: sink.records,
+        deliveries
+      };
+    }
 
     return {
       runId: `${experimentId}-${plan.label}`,

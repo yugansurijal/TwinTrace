@@ -182,9 +182,19 @@ function evidenceIssue(run, scenario) {
   if ((run?.requests ?? []).length === 0) {
     return "captured zero requests";
   }
+  const requests = run?.requests ?? [];
+  if (requests.some((request) => request.status === 429 || request.rateLimited)) {
+    return "received HTTP 429 (rate limited)";
+  }
   const protocolDestinations = scenario.protocolDestinations ?? [];
   if (protocolDestinations.length > 0) {
-    const reached = (run?.requests ?? []).some((request) =>
+    const blockedProtocol = requests.some(
+      (request) => request.blocked && protocolDestinations.includes(request.destination)
+    );
+    if (blockedProtocol) {
+      return "was blocked from reaching an approved destination";
+    }
+    const reached = requests.some((request) =>
       protocolDestinations.includes(request.destination)
     );
     if (!reached) {
