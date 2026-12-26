@@ -41,7 +41,7 @@ export default function AppShell() {
     <div className="app-shell">
       <aside className="sidebar">
         <Link to="/app" className="sidebar-brand" style={{ textDecoration: "none" }}>
-          <img src="/twintrace-logo.png" alt="TwinTrace logo" />
+          <img src="/twintrace-mark.png" alt="TwinTrace logo" />
           <span>
             <span className="name">TwinTrace</span>
             <br />

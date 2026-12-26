@@ -30,7 +30,7 @@ export default function Login() {
     <div className="auth-page">
       <div className="auth-card card">
         <div className="brand">
-          <img src="/twintrace-logo.png" alt="TwinTrace logo" />
+          <img src="/twintrace-mark.png" alt="TwinTrace logo" />
           TwinTrace
         </div>
         <h1>Sign in</h1>

@@ -5,7 +5,7 @@ export default function Landing() {
     <div>
       <nav className="landing-nav">
         <Link to="/" className="brand">
-          <img src="/twintrace-logo.png" alt="TwinTrace logo" />
+          <img src="/twintrace-mark.png" alt="TwinTrace logo" />
           TwinTrace
         </Link>
         <div className="links">
